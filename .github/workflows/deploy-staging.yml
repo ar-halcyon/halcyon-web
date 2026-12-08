@@ -1,0 +1,23 @@
+name: Despliegue · Staging
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-web-staging
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    if: vars.WEB_STAGING_DIR != ''
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/deploy-web.yml
+    with:
+      compose: compose.staging.yml
+      project: halcyon-web-staging
+      directory: ${{ vars.WEB_STAGING_DIR }}
+    secrets: inherit

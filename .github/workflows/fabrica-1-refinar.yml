@@ -1,0 +1,89 @@
+name: "Fábrica 1 · Refinar requerimiento"
+
+# Se dispara cuando:
+#  - alguien crea un issue con el formulario (etiqueta fabrica:nuevo), o
+#  - el autor responde en un issue que tiene preguntas pendientes (fabrica:preguntas).
+
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+
+# La cola por issue va en el job (no en el workflow): los eventos que no corren nada
+# (otras etiquetas, comentarios del bot) no entran a la cola ni cancelan una espera.
+
+permissions:
+  contents: read
+  issues: write
+  id-token: write
+
+jobs:
+  refinar:
+    if: >-
+      github.event.issue.pull_request == null && (
+        (github.event_name == 'issues' && github.event.label.name == 'fabrica:nuevo') ||
+        (github.event_name == 'issue_comment' &&
+         contains(github.event.issue.labels.*.name, 'fabrica:preguntas') &&
+         github.event.comment.user.type != 'Bot')
+      )
+    concurrency:
+      group: fabrica-issue-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      APROBADORES: ${{ vars.APROBADORES }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          # Se refina contra dev (donde están las entregas aceptadas); main es producción y va atrás.
+          ref: dev
+
+      - name: Preparar contexto del issue
+        run: |
+          mkdir -p .fabrica
+          gh issue view "$ISSUE" --json number,title,body,author,labels,comments > .fabrica/issue.json
+
+      - name: Refinar con Claude
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: "/refinar"
+          claude_args: >-
+            --max-turns 30
+            --allowedTools "Read,Glob,Grep,Write,Edit"
+
+      - name: Publicar resultado en el issue
+        if: always()
+        run: |
+          set -u
+          quitar() { gh issue edit "$ISSUE" --remove-label "$1" >/dev/null 2>&1 || true; }
+
+          if [ ! -s .fabrica/spec.md ] || [ ! -s .fabrica/estado.txt ]; then
+            gh issue comment "$ISSUE" --body "⚠️ La fábrica no pudo analizar este requerimiento. Un aprobador tiene que revisarlo (ver la ejecución en Actions)."
+            quitar "fabrica:nuevo"
+            gh issue edit "$ISSUE" --add-label "fabrica:bloqueado"
+            exit 1
+          fi
+
+          ESTADO=$(tr -d '[:space:]' < .fabrica/estado.txt)
+          { echo "<!-- fabrica:spec -->"; cat .fabrica/spec.md; } > .fabrica/comentario.md
+
+          quitar "fabrica:nuevo"
+          quitar "fabrica:preguntas"
+
+          if [ "$ESTADO" = "listo" ]; then
+            MENCIONES=$(echo "$APROBADORES" | tr ',' '\n' | sed 's/^ *//;s/ *$//' | grep -v '^$' | sed 's/^/@/' | tr '\n' ' ')
+            printf '\n\n---\n%s la especificación está lista para revisar. Para aprobarla, agregá la etiqueta `fabrica:aprobado`. Si hay que cambiar algo, comentalo y quitá/volvé a poner `fabrica:nuevo`.\n' "$MENCIONES" >> .fabrica/comentario.md
+            gh issue comment "$ISSUE" --body-file .fabrica/comentario.md
+            gh issue edit "$ISSUE" --add-label "fabrica:esperando-aprobacion"
+          else
+            gh issue comment "$ISSUE" --body-file .fabrica/comentario.md
+            gh issue edit "$ISSUE" --add-label "fabrica:preguntas"
+          fi

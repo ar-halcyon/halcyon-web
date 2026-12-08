@@ -1,0 +1,287 @@
+name: "Fábrica 2 · Aprobar y construir"
+
+# Se dispara cuando alguien pone la etiqueta fabrica:aprobado.
+# 1. control: verifica que quien aprobó esté en APROBADORES y que haya una especificación lista.
+# 2. escenarios: (opcional) escribe escenarios ocultos en el repo privado de escenarios.
+# 3. construir: el agente programa, y la fábrica sube la rama y abre el PR con el informe.
+
+on:
+  issues:
+    types: [labeled]
+  # Fábrica 5 la dispara para reconstruir una entrega que quedó con conflictos tras un cambio en main.
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Número del issue a reconstruir (solo requerimientos ya aprobados y en revisión)"
+        required: true
+
+# La cola por issue va en los jobs (no en el workflow): los eventos de otras etiquetas no entran
+# a la cola ni cancelan una aprobación que esté esperando turno.
+
+permissions:
+  contents: read
+  issues: write
+  id-token: write
+
+jobs:
+  control:
+    if: github.event.label.name == 'fabrica:aprobado' || github.event_name == 'workflow_dispatch'
+    concurrency:
+      group: fabrica-issue-${{ github.event.issue.number || inputs.issue }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
+      rapido: ${{ steps.check.outputs.rapido }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number || inputs.issue }}
+      ACTOR: ${{ github.event.sender.login }}
+      APROBADORES: ${{ vars.APROBADORES }}
+      EVENTO: ${{ github.event_name }}
+    steps:
+      - name: Controlar aprobación
+        id: check
+        run: |
+          set -u
+          if [ "$EVENTO" = workflow_dispatch ]; then
+            # Reconstrucción automática: solo para requerimientos ya aprobados y en revisión.
+            if ! gh issue view "$ISSUE" --json labels -q '.labels[].name' | grep -qx 'fabrica:en-revision'; then
+              echo "#$ISSUE no está en revisión: no se reconstruye."
+              echo "ok=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          ok=false
+          IFS=',' read -ra LISTA <<< "$APROBADORES"
+          for a in "${LISTA[@]}"; do
+            if [ "$(echo "$a" | xargs)" = "$ACTOR" ]; then ok=true; fi
+          done
+
+          if [ "$EVENTO" != workflow_dispatch ] && [ "$ok" != true ]; then
+            gh issue edit "$ISSUE" --remove-label "fabrica:aprobado" || true
+            gh issue comment "$ISSUE" --body "⛔ @$ACTOR no está en la lista de aprobadores. Se quitó la etiqueta \`fabrica:aprobado\`."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$EVENTO" != workflow_dispatch ] && ! gh issue view "$ISSUE" --json labels -q '.labels[].name' | grep -qx 'fabrica:esperando-aprobacion'; then
+            gh issue edit "$ISSUE" --remove-label "fabrica:aprobado" || true
+            gh issue comment "$ISSUE" --body "⛔ Solo se puede aprobar una especificación lista (etiqueta \`fabrica:esperando-aprobacion\`)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # La especificación aprobada es el último comentario de la fábrica (bot) con la marca.
+          mkdir -p spec
+          gh issue view "$ISSUE" --json comments -q '
+            [.comments[]
+              | select((.author.login == "github-actions" or .author.login == "github-actions[bot]")
+                       and (.body | startswith("<!-- fabrica:spec -->")))]
+            | last | .body' > spec/spec.md
+
+          if [ ! -s spec/spec.md ] || [ "$(cat spec/spec.md)" = "null" ]; then
+            gh issue comment "$ISSUE" --body "⛔ No encontré la especificación de la fábrica en este issue."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$EVENTO" = workflow_dispatch ]; then
+            gh issue edit "$ISSUE" --remove-label "fabrica:en-revision" --add-label "fabrica:construyendo"
+            gh issue comment "$ISSUE" --body "🔄 main cambió y la entrega de este requerimiento quedó con conflictos. La fábrica la reconstruye sobre el main actual con la misma especificación aprobada."
+          else
+            gh issue edit "$ISSUE" --remove-label "fabrica:esperando-aprobacion" --add-label "fabrica:construyendo"
+            gh issue comment "$ISSUE" --body "✅ Aprobado por @$ACTOR. La fábrica empezó a construir."
+          fi
+          # Velocidad: con la etiqueta fabrica:rapido se construye con menos recursos (ver construir).
+          if gh issue view "$ISSUE" --json labels -q '.labels[].name' | grep -qx 'fabrica:rapido'; then
+            echo "rapido=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "rapido=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.ok == 'true'
+        with:
+          name: spec
+          path: spec/spec.md
+
+  escenarios:
+    needs: control
+    # En una reconstrucción los escenarios ya existen.
+    # En modo rápido no hay escenarios ocultos.
+    if: needs.control.outputs.ok == 'true' && needs.control.outputs.rapido != 'true' && vars.ESCENARIOS_REPO != '' && github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ISSUE: ${{ github.event.issue.number || inputs.issue }}
+      PROYECTO: ${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Token solo para el repo de escenarios
+        id: token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.FABRICA_APP_ID }}
+          private-key: ${{ secrets.FABRICA_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ vars.ESCENARIOS_REPO }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/${{ vars.ESCENARIOS_REPO }}
+          token: ${{ steps.token.outputs.token }}
+          path: .escenarios
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: spec
+          path: .fabrica
+
+      - name: Escribir escenarios con Claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: "/escribir-escenarios ISSUE=${{ github.event.issue.number || inputs.issue }} PROYECTO=${{ github.event.repository.name }}"
+          claude_args: >-
+            --max-turns 30
+            --allowedTools "Read,Glob,Grep,Write,Edit"
+
+      - name: Guardar escenarios
+        working-directory: .escenarios
+        run: |
+          test -s "$PROYECTO/issue-$ISSUE.md" || { echo "::error::No se generaron escenarios"; exit 1; }
+          git config user.name "fabrica-bot"
+          git config user.email "fabrica-bot@users.noreply.github.com"
+          git add "$PROYECTO/issue-$ISSUE.md"
+          git commit -m "Escenarios de $PROYECTO #$ISSUE" || echo "Sin cambios"
+          # Otro requerimiento puede haber subido escenarios a la vez: traer y reintentar.
+          for i in 1 2 3; do git pull --rebase --quiet && git push && break; sleep $((i*5)); done
+
+      # Si fallan los escenarios, construir no corre: sin esto el requerimiento quedaba "construyendo" sin aviso.
+      - name: Avisar si fallaron los escenarios
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh issue edit "$ISSUE" --remove-label "fabrica:construyendo" --add-label "fabrica:bloqueado" || true
+          gh issue comment "$ISSUE" --body "⚠️ No se pudieron escribir los escenarios ocultos (falla del agente o límite de uso de la IA), así que la construcción no empezó. Para reintentar, volvé a aprobar el requerimiento. Ejecución: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+  construir:
+    needs: [control, escenarios]
+    if: always() && needs.control.outputs.ok == 'true' && (needs.escenarios.result == 'success' || needs.escenarios.result == 'skipped')
+    concurrency:
+      group: fabrica-issue-${{ github.event.issue.number || inputs.issue }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number || inputs.issue }}
+      MODO: nuevo
+      RAMA: fabrica/issue-${{ github.event.issue.number || inputs.issue }}
+    steps:
+      # El agente trabaja sin credenciales de escritura: persist-credentials false.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          # Las entregas se construyen sobre dev (staging); main es producción.
+          ref: dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: spec
+          path: .fabrica
+
+      - name: Construir con Claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          # Fábrica 5 relanza la construcción con workflow_dispatch desde github-actions.
+          allowed_bots: "github-actions"
+          prompt: "/construir ISSUE=${{ github.event.issue.number || inputs.issue }} MODO=nuevo"
+          # Modo rápido (fabrica:rapido): modelo más ágil y menos pasos, para cambios simples.
+          claude_args: >-
+            --max-turns ${{ needs.control.outputs.rapido == 'true' && '80' || '300' }}
+            ${{ needs.control.outputs.rapido == 'true' && '--model claude-sonnet-5-5' || '' }}
+            --allowedTools "Read,Glob,Grep,Write,Edit,Bash(npm:*),Bash(npx:*),Bash(node:*),Bash(docker compose:*),Bash(git status:*),Bash(git diff:*),Bash(ls:*),Bash(mkdir:*),Bash(env:*),Bash(timeout:*),Bash(sleep:*),Bash(kill:*),Bash(pkill:*),Bash(docker build:*),Bash(docker run:*),Bash(docker inspect:*),Bash(docker logs:*),Bash(docker ps:*),Bash(docker rm:*),Bash(docker image:*)"
+
+      - name: Controlar la salida del agente
+        run: |
+          test -s .fabrica/informe.md || { echo "::error::Falta el informe"; exit 1; }
+          test -s .fabrica/titulo.txt || { echo "::error::Falta el título"; exit 1; }
+          git add -A
+          if git diff --cached --name-only | grep -E '^(\.github/|\.claude/|CLAUDE\.md$|MISSION\.md$)'; then
+            echo "::error::El agente modificó archivos protegidos de la fábrica"; exit 1
+          fi
+          if git diff --cached --quiet; then
+            echo "::error::El agente no produjo cambios"; exit 1
+          fi
+
+      - name: Token del bot para este repo
+        id: token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.FABRICA_APP_ID }}
+          private-key: ${{ secrets.FABRICA_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+
+      - name: Subir rama y abrir PR
+        env:
+          BOT_TOKEN: ${{ steps.token.outputs.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          TITULO=$(head -n1 .fabrica/titulo.txt)
+          cp .fabrica/informe.md "$RUNNER_TEMP/informe.md"
+          printf '\n\nCloses #%s\n' "$ISSUE" >> "$RUNNER_TEMP/informe.md"
+
+          git config user.name "fabrica-bot"
+          git config user.email "fabrica-bot@users.noreply.github.com"
+          git checkout -b "$RAMA"
+          git commit -m "$TITULO (#$ISSUE)"
+          ORIGEN="https://x-access-token:${BOT_TOKEN}@github.com/${REPO}.git"
+          if ! git push --force "$ORIGEN" "HEAD:refs/heads/$RAMA"; then
+            # Rama vieja respecto de main: si main cambió workflows desde entonces, GitHub rechaza el push
+            # forzado (la app no tiene el permiso "workflows"). Se borra la rama y se crea de nuevo; el PR
+            # anterior se cierra solo y más abajo se abre uno nuevo.
+            echo "Push forzado rechazado: se recrea la rama $RAMA."
+            git push "$ORIGEN" --delete "$RAMA"
+            git push "$ORIGEN" "HEAD:refs/heads/$RAMA"
+          fi
+
+          PR=$(GH_TOKEN="$BOT_TOKEN" gh pr list --head "$RAMA" --state open --json number -q '.[0].number')
+          if [ -n "$PR" ]; then
+            GH_TOKEN="$BOT_TOKEN" gh pr edit "$PR" --title "$TITULO" --body-file "$RUNNER_TEMP/informe.md"
+            # Reconstrucción sobre un PR abierto: empieza de cero (sin correcciones, bloqueo ni veredicto viejos).
+            for L in correccion-1 correccion-2 fabrica:bloqueado verificacion:ok verificacion:falla; do
+              GH_TOKEN="$BOT_TOKEN" gh pr edit "$PR" --remove-label "$L" >/dev/null 2>&1 || true
+            done
+          else
+            GH_TOKEN="$BOT_TOKEN" gh pr create --base dev --head "$RAMA" --title "$TITULO" --body-file "$RUNNER_TEMP/informe.md"
+            PR=$(GH_TOKEN="$BOT_TOKEN" gh pr list --head "$RAMA" --state open --json number -q '.[0].number')
+          fi
+
+          gh issue edit "$ISSUE" --remove-label "fabrica:construyendo" --add-label "fabrica:en-revision"
+          gh issue comment "$ISSUE" --body "🔧 Construcción terminada. PR #$PR en verificación independiente."
+
+      - name: Avisar si falló
+        if: failure()
+        run: |
+          gh issue edit "$ISSUE" --remove-label "fabrica:construyendo" --add-label "fabrica:bloqueado" || true
+          gh issue comment "$ISSUE" --body "⚠️ La construcción falló. Un aprobador tiene que revisar la ejecución en Actions: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

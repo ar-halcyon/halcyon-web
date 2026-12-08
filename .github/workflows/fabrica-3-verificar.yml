@@ -1,0 +1,332 @@
+name: "Fábrica 3 · Verificar"
+
+# Corre en cada PR de la fábrica (ramas fabrica/*).
+# 1. verificar: un agente distinto comprueba la especificación y los escenarios ocultos. No toca código.
+# 2. corregir: si falla, el constructor corrige (máximo 2 veces) viendo solo el comportamiento observado.
+# 3. veredicto: check obligatorio para mergear. Rojo si la verificación falló.
+# Modo rápido (etiqueta fabrica:rapido en el requerimiento): no hay agente verificador ni escenarios
+# ocultos; el job "rapido" espera la CI del PR y el veredicto es el resultado de la CI.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [dev]
+
+concurrency:
+  group: fabrica-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  id-token: write
+
+jobs:
+  modo:
+    if: startsWith(github.head_ref, 'fabrica/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      rapido: ${{ steps.modo.outputs.rapido }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Velocidad del requerimiento
+        id: modo
+        run: |
+          ISSUE="${GITHUB_HEAD_REF#fabrica/issue-}"
+          if gh issue view "$ISSUE" --json labels -q '.labels[].name' | grep -qx 'fabrica:rapido'; then
+            echo "rapido=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "rapido=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  rapido:
+    needs: modo
+    if: needs.modo.outputs.rapido == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      veredicto: ${{ steps.ci.outputs.veredicto }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Esperar la CI y publicar el resultado
+        id: ci
+        run: |
+          set -u
+          ESTADO=""; CONCLUSION=""
+          for i in $(seq 1 70); do
+            R=$(gh run list --workflow ci.yml --commit "$SHA" --event pull_request --limit 1 --json status,conclusion -q '.[0] | "\(.status) \(.conclusion)"' 2>/dev/null || true)
+            ESTADO=${R%% *}; CONCLUSION=${R#* }
+            [ "$ESTADO" = completed ] && break
+            sleep 30
+          done
+          if [ "$ESTADO" = completed ] && [ "$CONCLUSION" = success ]; then V=ok; else V=falla; fi
+          if [ "$V" = ok ]; then
+            MSG="⚡ Modo rápido: sin verificación independiente ni escenarios ocultos. La CI (lint, tipos, tests, build, e2e y auditoría) pasó en verde."
+          else
+            MSG="⚡ Modo rápido: la CI no pasó (${ESTADO:-sin datos} / ${CONCLUSION:-sin resultado}). Revisá la ejecución de CI del PR. En modo rápido no hay correcciones automáticas: para que la fábrica lo rehaga con el proceso completo, quitale la etiqueta fabrica:rapido al requerimiento y volvé a aprobarlo."
+          fi
+          gh pr comment "$PR" --body "$MSG"
+          gh pr edit "$PR" --remove-label "verificacion:ok" >/dev/null 2>&1 || true
+          gh pr edit "$PR" --remove-label "verificacion:falla" >/dev/null 2>&1 || true
+          gh pr edit "$PR" --add-label "verificacion:$V"
+          echo "veredicto=$V" >> "$GITHUB_OUTPUT"
+
+  verificar:
+    needs: modo
+    if: needs.modo.outputs.rapido != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      veredicto: ${{ steps.publicar.outputs.veredicto }}
+      invalida: ${{ steps.publicar.outputs.invalida }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      PROYECTO: ${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Número de issue
+        run: echo "ISSUE=${GITHUB_HEAD_REF#fabrica/issue-}" >> "$GITHUB_ENV"
+
+      - name: Token solo para el repo de escenarios
+        if: vars.ESCENARIOS_REPO != ''
+        id: token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.FABRICA_APP_ID }}
+          private-key: ${{ secrets.FABRICA_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ vars.ESCENARIOS_REPO }}
+
+      - name: Traer escenarios ocultos
+        if: vars.ESCENARIOS_REPO != ''
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/${{ vars.ESCENARIOS_REPO }}
+          token: ${{ steps.token.outputs.token }}
+          path: .escenarios
+          persist-credentials: false
+
+      - name: Verificar con Claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          allowed_bots: ${{ vars.FABRICA_BOT }}
+          # El PR lo abre el bot de la fábrica (sin permisos de escritura propios): sin esto la acción
+          # niega todos los comandos y la verificación no puede ejecutar nada. Es seguro acá porque
+          # el job solo corre en ramas fabrica/ y los PR de forks no reciben secretos.
+          restrict_untrusted_prs: "false"
+          prompt: "/verificar ISSUE=${{ env.ISSUE }} PR=${{ github.event.pull_request.number }} PROYECTO=${{ github.event.repository.name }}"
+          claude_args: >-
+            --max-turns 100
+            --allowedTools "Read,Glob,Grep,Write,Bash(npm:*),Bash(npx:*),Bash(node:*),Bash(docker compose config:*),Bash(curl:*),Bash(ls:*),Bash(env:*),Bash(timeout:*),Bash(sleep:*),Bash(kill:*),Bash(pkill:*),Bash(docker build:*),Bash(docker run:*),Bash(docker inspect:*),Bash(docker logs:*),Bash(docker ps:*),Bash(docker rm:*),Bash(docker image:*)"
+
+      - name: Borrar escenarios del runner
+        if: always()
+        run: rm -rf .escenarios
+
+      - name: Publicar verificación
+        id: publicar
+        if: always()
+        run: |
+          set -u
+          mkdir -p .fabrica
+          VEREDICTO=falla
+          if [ -s .fabrica/veredicto.txt ]; then VEREDICTO=$(tr -d '[:space:]' < .fabrica/veredicto.txt); fi
+
+          # "entorno": el verificador no pudo probar por una falla del runner (dependencias, navegador,
+          # docker), no del código. Se invalida: no se gasta un intento de corrección y no bloquea.
+          INVALIDA=0
+          if [ "$VEREDICTO" = entorno ]; then
+            VEREDICTO=falla
+            INVALIDA=1
+            {
+              echo "⚠️ La verificación no se pudo completar por una falla del entorno del verificador, no del código. No se gasta un intento de corrección. Para repetirla: Actions → este run → Re-run all jobs."
+              echo
+              cat .fabrica/verificacion.md 2>/dev/null || true
+            } > "$RUNNER_TEMP/verificacion-entorno.md"
+            mv "$RUNNER_TEMP/verificacion-entorno.md" .fabrica/verificacion.md
+            echo "La verificación se invalidó por una falla del entorno. No hay nada que corregir en el código." > .fabrica/observado.md
+          fi
+
+          # Candado: el verificador no puede modificar el código.
+          # Solo se toleran archivos .env de prueba que no se versionan (están en .gitignore).
+          CAMBIOS=$(git status --porcelain --untracked-files=all | grep -vE '^\?\? (.*/)?\.env[^/]*$' || true)
+          if [ -n "$CAMBIOS" ]; then
+            VEREDICTO=falla
+            INVALIDA=1
+            {
+              echo "⚠️ El verificador modificó archivos del proyecto; la verificación se invalida y se repite sin cambios de código."
+              echo
+              echo "Archivos tocados:"
+              echo '```'
+              echo "$CAMBIOS"
+              echo '```'
+            } > .fabrica/verificacion.md
+            echo "La verificación se invalidó por un error del verificador. No hay nada que corregir en el código." > .fabrica/observado.md
+          fi
+          # Herramientas que se le negaron al verificador (para ajustar permisos).
+          DENEGADOS=$(jq -r '[.[] | select(.type == "result")] | last | (.permission_denials // [])[] | "- \(.tool_name): \((.tool_input.command // .tool_input.file_path // "") | tostring | .[0:200])"' "$RUNNER_TEMP/claude-execution-output.json" 2>/dev/null || true)
+          if [ -n "$DENEGADOS" ]; then echo "Herramientas denegadas al verificador:"; echo "$DENEGADOS"; fi
+
+          # Sin informe no hay veredicto sobre el código: se invalida y no se gasta un intento de corrección.
+          if [ "$INVALIDA" = 0 ] && [ ! -s .fabrica/verificacion.md ]; then
+            VEREDICTO=falla
+            INVALIDA=1
+            {
+              echo "⚠️ El verificador terminó sin escribir su informe. La verificación se invalida (no se gasta un intento de corrección); hay que volver a correrla."
+              if [ -n "$DENEGADOS" ]; then
+                echo
+                echo "Herramientas denegadas:"
+                echo '```'
+                echo "$DENEGADOS"
+                echo '```'
+              fi
+            } > .fabrica/verificacion.md
+            echo "La verificación se invalidó porque el verificador no produjo informe. No hay nada que corregir en el código." > .fabrica/observado.md
+          fi
+
+          gh pr comment "$PR" --body-file .fabrica/verificacion.md
+          gh pr edit "$PR" --remove-label "verificacion:ok" >/dev/null 2>&1 || true
+          gh pr edit "$PR" --remove-label "verificacion:falla" >/dev/null 2>&1 || true
+          gh pr edit "$PR" --add-label "verificacion:$VEREDICTO"
+          echo "veredicto=$VEREDICTO" >> "$GITHUB_OUTPUT"
+          echo "invalida=$INVALIDA" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: observado
+          path: .fabrica/observado.md
+          if-no-files-found: ignore
+
+  corregir:
+    needs: verificar
+    # Una verificación invalidada no es un error del código: no se gasta un intento de corrección.
+    if: needs.verificar.outputs.veredicto == 'falla' && needs.verificar.outputs.invalida != '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      MODO: correccion
+      RAMA: ${{ github.head_ref }}
+      APROBADORES: ${{ vars.APROBADORES }}
+    steps:
+      - name: Contar intentos
+        id: intentos
+        run: |
+          N=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json labels -q '[.labels[].name | select(startswith("correccion-"))] | length')
+          echo "n=$N" >> "$GITHUB_OUTPUT"
+          if [ "$N" -ge 2 ]; then
+            MENCIONES=$(echo "$APROBADORES" | tr ',' '\n' | sed 's/^ *//;s/ *$//' | grep -v '^$' | sed 's/^/@/' | tr '\n' ' ')
+            gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --add-label "fabrica:bloqueado"
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "🛑 $MENCIONES la verificación falló después de 2 correcciones. Hace falta una decisión humana: ajustar la especificación, corregir a mano o cerrar el PR."
+          else
+            gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --add-label "correccion-$((N+1))"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.intentos.outputs.n < 2
+        with:
+          ref: ${{ github.head_ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        if: steps.intentos.outputs.n < 2
+        with:
+          node-version: 22
+
+      - name: Preparar contexto
+        if: steps.intentos.outputs.n < 2
+        run: |
+          N="${RAMA#fabrica/issue-}"
+          echo "ISSUE=$N" >> "$GITHUB_ENV"
+          mkdir -p .fabrica
+          cp "specs/issue-$N/spec.md" .fabrica/spec.md
+
+      - uses: actions/download-artifact@v4
+        if: steps.intentos.outputs.n < 2
+        with:
+          name: observado
+          path: .fabrica
+
+      - name: Corregir con Claude
+        if: steps.intentos.outputs.n < 2
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          allowed_bots: ${{ vars.FABRICA_BOT }}
+          # El PR lo abre el bot de la fábrica (sin permisos de escritura propios): sin esto la acción
+          # niega todos los comandos y la verificación no puede ejecutar nada. Es seguro acá porque
+          # el job solo corre en ramas fabrica/ y los PR de forks no reciben secretos.
+          restrict_untrusted_prs: "false"
+          prompt: "/construir ISSUE=${{ env.ISSUE }} MODO=correccion"
+          claude_args: >-
+            --max-turns 80
+            --allowedTools "Read,Glob,Grep,Write,Edit,Bash(npm:*),Bash(npx:*),Bash(node:*),Bash(docker compose:*),Bash(git status:*),Bash(git diff:*),Bash(ls:*),Bash(mkdir:*),Bash(env:*),Bash(timeout:*),Bash(sleep:*),Bash(kill:*),Bash(pkill:*),Bash(docker build:*),Bash(docker run:*),Bash(docker inspect:*),Bash(docker logs:*),Bash(docker ps:*),Bash(docker rm:*),Bash(docker image:*)"
+
+      - name: Controlar la salida del agente
+        if: steps.intentos.outputs.n < 2
+        run: |
+          git add -A
+          if git diff --cached --name-only | grep -E '^(\.github/|\.claude/|CLAUDE\.md$|MISSION\.md$)'; then
+            echo "::error::El agente modificó archivos protegidos de la fábrica"; exit 1
+          fi
+          git diff --cached --quiet && { echo "::error::El agente no produjo cambios"; exit 1; } || true
+
+      - name: Token del bot para este repo
+        if: steps.intentos.outputs.n < 2
+        id: token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.FABRICA_APP_ID }}
+          private-key: ${{ secrets.FABRICA_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+
+      - name: Subir corrección
+        if: steps.intentos.outputs.n < 2
+        env:
+          BOT_TOKEN: ${{ steps.token.outputs.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          git config user.name "fabrica-bot"
+          git config user.email "fabrica-bot"
+          git commit -m "$(head -n1 .fabrica/titulo.txt 2>/dev/null || echo 'fix: corrección de verificación') (#$ISSUE)"
+          git push "https://x-access-token:${BOT_TOKEN}@github.com/${REPO}.git" "HEAD:refs/heads/$RAMA"
+          if [ -s .fabrica/informe.md ]; then
+            printf '\n\nCloses #%s\n' "$ISSUE" >> .fabrica/informe.md
+            GH_TOKEN="$BOT_TOKEN" gh pr edit "$PR" --repo "$REPO" --body-file .fabrica/informe.md
+          fi
+          # El push del bot vuelve a disparar CI y esta verificación.
+
+  veredicto:
+    needs: [verificar, rapido]
+    if: always() && startsWith(github.head_ref, 'fabrica/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resultado de la verificación independiente
+        env:
+          VEREDICTO: ${{ needs.verificar.outputs.veredicto || needs.rapido.outputs.veredicto }}
+        run: |
+          echo "Veredicto: ${VEREDICTO:-sin resultado}"
+          [ "$VEREDICTO" = "ok" ]

@@ -1,0 +1,37 @@
+name: halcyon
+services:
+  web:
+    image: ${WEB_IMAGE:?Definí WEB_IMAGE}
+    restart: unless-stopped
+    networks: [proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.halcyon.rule: Host(`halcyon.com.ar`) || Host(`www.halcyon.com.ar`)
+      traefik.http.routers.halcyon.entrypoints: websecure
+      traefik.http.routers.halcyon.middlewares: halcyon-www
+      traefik.http.middlewares.halcyon-www.redirectregex.regex: '^https://www\.(.*)'
+      traefik.http.middlewares.halcyon-www.redirectregex.replacement: 'https://$${1}'
+      traefik.http.middlewares.halcyon-www.redirectregex.permanent: "true"
+      traefik.http.services.halcyon.loadbalancer.server.port: "80"
+  api:
+    image: ${API_IMAGE:?Definí API_IMAGE}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TRUST_PROXY: "1"
+    volumes: [datos:/data]
+    networks: [proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.halcyon-api.rule: (Host(`halcyon.com.ar`) || Host(`www.halcyon.com.ar`)) && PathPrefix(`/api/`)
+      traefik.http.routers.halcyon-api.entrypoints: websecure
+      traefik.http.routers.halcyon-api.middlewares: halcyon-www,halcyon-limite
+      traefik.http.middlewares.halcyon-limite.buffering.maxRequestBodyBytes: "65536"
+      traefik.http.services.halcyon-api.loadbalancer.server.port: "3000"
+networks:
+  proxy:
+    external: true
+volumes:
+  datos:
+    external: true
+    name: halcyon_datos

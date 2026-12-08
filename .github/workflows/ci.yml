@@ -1,0 +1,81 @@
+name: CI
+
+# Corre en los PR hacia dev y al cambiar dev. main no se vuelve a probar: solo recibe lo que ya
+# pasó la CI en dev (el pase dev → main), así que repetirla ahí gastaba minutos de Actions de más.
+on:
+  pull_request:
+    branches: [dev]
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+# Si llega un cambio nuevo al mismo PR o a dev, se cancela la corrida anterior (ya no sirve).
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calidad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Verificar estructura mínima
+        run: |
+          test -f package.json || { echo "::error::El proyecto no tiene package.json. El primer issue debe crear el esqueleto."; exit 1; }
+          for s in lint typecheck test build; do
+            node -e "process.exit(require('./package.json').scripts?.['$s'] ? 0 : 1)" \
+              || { echo "::error::Falta el script npm '$s' (lo exige CLAUDE.md)"; exit 1; }
+          done
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Pruebas de interfaz (si el proyecto las tiene)
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.['test:e2e'] ? 0 : 1)"; then
+            npx playwright install --with-deps chromium
+            npm run test:e2e
+          else
+            echo "El proyecto todavía no tiene el script test:e2e"
+          fi
+      - name: Dependencias con vulnerabilidades graves
+        run: npm audit --audit-level=high --omit=dev
+
+  secretos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Buscar claves filtradas (gitleaks)
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source=/repo --redact --verbose
+
+  rutas-protegidas:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: La fábrica no puede cambiar sus propias reglas
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          case "$GITHUB_HEAD_REF" in
+            fabrica/*)
+              if git diff --name-only "origin/$BASE...HEAD" | grep -E '^(\.github/|\.claude/|CLAUDE\.md$|MISSION\.md$)'; then
+                echo "::error::Un PR de la fábrica modificó archivos protegidos"; exit 1
+              fi ;;
+          esac

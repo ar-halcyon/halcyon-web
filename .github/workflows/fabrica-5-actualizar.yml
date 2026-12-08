@@ -1,0 +1,115 @@
+name: "Fábrica 5 · Rehacer entregas con conflictos"
+
+# Cada vez que cambia dev (la rama de trabajo), revisa los PR abiertos de la fábrica. Si alguno quedó con
+# conflictos (porque otra entrega tocó los mismos archivos):
+#   1. Primero intenta lo barato: traer dev a la rama de la entrega con un merge normal. Si git lo
+#      resuelve solo (sin conflictos reales), sube ese merge y la entrega se vuelve a verificar.
+#   2. Si hay conflictos reales (o GitHub rechaza el push), le pide a Fábrica 2 que la reconstruya
+#      sobre el dev actual con la misma especificación ya aprobada.
+# Actúa sobre requerimientos en revisión y también sobre los bloqueados solo por conflictos.
+# Nunca mergea nada en dev ni en main.
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+concurrency:
+  group: fabrica-actualizar
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: dev
+
+      - name: Token del bot para este repo
+        id: token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.FABRICA_APP_ID }}
+          private-key: ${{ secrets.FABRICA_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+
+      - name: Buscar entregas con conflictos y ponerlas al día
+        env:
+          BOT_TOKEN: ${{ steps.token.outputs.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -u
+          git config user.name "fabrica-bot"
+          git config user.email "fabrica-bot@users.noreply.github.com"
+          ORIGEN="https://x-access-token:${BOT_TOKEN}@github.com/${REPO}.git"
+          # La documentación suele chocar solo porque dos entregas agregan secciones al final del mismo
+          # archivo: en esos .md se conservan las dos versiones (solo para este merge local).
+          echo 'docs/**/*.md merge=union' >> .git/info/attributes
+
+          # GitHub calcula los conflictos unos segundos después del push.
+          sleep 30
+          PRS='[]'
+          for i in 1 2 3 4 5 6; do
+            PRS=$(gh pr list --state open --limit 50 --json number,headRefName,mergeable \
+              --jq '[.[] | select(.headRefName | startswith("fabrica/issue-"))]')
+            echo "$PRS" | jq -e 'any(.[]; .mergeable == "UNKNOWN")' >/dev/null || break
+            sleep 20
+          done
+          echo "$PRS" | jq -r '.[] | "\(.number) \(.headRefName) \(.mergeable)"'
+
+          echo "$PRS" | jq -r '.[] | select(.mergeable == "CONFLICTING") | "\(.number) \(.headRefName)"' | while read -r PR RAMA; do
+            ISSUE=${RAMA#fabrica/issue-}
+            ETIQUETAS=$(gh issue view "$ISSUE" --json labels -q '.labels[].name')
+            if ! echo "$ETIQUETAS" | grep -qx 'fabrica:en-revision\|fabrica:bloqueado'; then
+              echo "#$ISSUE: tiene conflictos pero no está en revisión ni bloqueado (se está construyendo): se deja."
+              continue
+            fi
+            if ! echo "$ETIQUETAS" | grep -qx 'fabrica:aprobado'; then
+              echo "#$ISSUE: sin especificación aprobada: se deja."
+              continue
+            fi
+
+            # 1. Intento barato: merge de dev en la rama de la entrega. No aplica a entregas bloqueadas
+            #    (pueden tener verificaciones fallidas encima): esas se reconstruyen de cero.
+            if ! echo "$ETIQUETAS" | grep -qx 'fabrica:bloqueado'; then
+            git fetch --quiet "$ORIGEN" "+refs/heads/$RAMA:refs/remotes/origin/$RAMA" "+refs/heads/dev:refs/remotes/origin/dev"
+            git checkout --quiet -B "trabajo-$ISSUE" "origin/$RAMA"
+            if git merge --no-edit --quiet origin/dev -m "Merge dev en $RAMA (actualización automática)"; then
+              if git push "$ORIGEN" "HEAD:refs/heads/$RAMA"; then
+                echo "#$ISSUE: dev se integró sin conflictos reales; PR #$PR se vuelve a verificar."
+                for L in verificacion:ok verificacion:falla; do
+                  GH_TOKEN="$BOT_TOKEN" gh pr edit "$PR" --remove-label "$L" >/dev/null 2>&1 || true
+                done
+                gh issue comment "$ISSUE" --body "🔄 dev cambió y la entrega quedó desactualizada. La fábrica integró los cambios de dev sin conflictos y la entrega se vuelve a verificar."
+                git checkout --quiet dev
+                continue
+              fi
+              echo "#$ISSUE: GitHub rechazó el push del merge (probablemente cambiaron workflows en dev)."
+            else
+              git merge --abort || true
+              echo "#$ISSUE: hay conflictos reales con dev."
+            fi
+            git checkout --quiet dev
+            fi
+
+            # 2. Reconstrucción completa con la misma especificación aprobada.
+            if echo "$ETIQUETAS" | grep -qx 'fabrica:bloqueado'; then
+              gh issue edit "$ISSUE" --remove-label "fabrica:bloqueado" --add-label "fabrica:en-revision"
+            fi
+            echo "#$ISSUE: se pide reconstruirla sobre dev."
+            gh workflow run fabrica-2-aprobar-y-construir.yml --ref dev -f issue="$ISSUE"
+          done

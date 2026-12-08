@@ -7,3 +7,5 @@ server/datos/
 *.sqlite-*
 *.jsonl
 node_modules/
+
+node_modules/

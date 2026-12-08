@@ -1,0 +1,32 @@
+name: halcyon-web-staging
+services:
+  web:
+    image: ${WEB_IMAGE:?Definí WEB_IMAGE}
+    restart: unless-stopped
+    networks: [proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.halcyon-web-staging.rule: Host(`web-staging.halcyon.com.ar`)
+      traefik.http.routers.halcyon-web-staging.entrypoints: websecure
+      traefik.http.services.halcyon-web-staging.loadbalancer.server.port: "80"
+  api:
+    image: ${API_IMAGE:?Definí API_IMAGE}
+    restart: unless-stopped
+    environment:
+      ALLOWED_HOSTS: web-staging.halcyon.com.ar
+      RESEND_API_KEY: ""
+      TRUST_PROXY: "1"
+    volumes: [datos:/data]
+    networks: [proxy]
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.halcyon-web-staging-api.rule: Host(`web-staging.halcyon.com.ar`) && PathPrefix(`/api/`)
+      traefik.http.routers.halcyon-web-staging-api.entrypoints: websecure
+      traefik.http.routers.halcyon-web-staging-api.middlewares: halcyon-web-staging-limite
+      traefik.http.middlewares.halcyon-web-staging-limite.buffering.maxRequestBodyBytes: "65536"
+      traefik.http.services.halcyon-web-staging-api.loadbalancer.server.port: "3000"
+networks:
+  proxy:
+    external: true
+volumes:
+  datos:

@@ -1,0 +1,23 @@
+name: Despliegue · Producción
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-web-produccion
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    if: vars.WEB_PRODUCCION_DIR != ''
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/deploy-web.yml
+    with:
+      compose: compose.produccion.yml
+      project: halcyon
+      directory: ${{ vars.WEB_PRODUCCION_DIR }}
+    secrets: inherit

@@ -1,0 +1,32 @@
+name: Fábrica 4 · Cerrar requerimiento
+
+# Al mergear un PR de la fábrica, saca del issue las etiquetas de estado y lo cierra
+# para que el tablero no muestre requerimientos terminados como "en revisión".
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  issues: write
+
+jobs:
+  limpiar:
+    if: github.event.pull_request.merged && startsWith(github.head_ref, 'fabrica/issue-')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RAMA: ${{ github.head_ref }}
+    steps:
+      - name: Quitar etiquetas de estado
+        run: |
+          n="${RAMA#fabrica/issue-}"
+          case "$n" in ''|*[!0-9]*) echo "Rama sin número de issue"; exit 0 ;; esac
+          for l in fabrica:nuevo fabrica:preguntas fabrica:esperando-aprobacion fabrica:aprobado fabrica:construyendo fabrica:en-revision fabrica:bloqueado correccion-1 correccion-2; do
+            gh issue edit "$n" --remove-label "$l" >/dev/null 2>&1 || true
+          done
+          # Los PR van a dev (no es la rama por defecto), así que "Closes #N" no cierra el issue solo.
+          if [ "$(gh issue view "$n" --json state -q .state)" = OPEN ]; then
+            gh issue close "$n" --comment "✅ Entrega aceptada en dev (staging). Pasa a producción cuando se haga el pase de dev a main."
+          fi
+          echo "Issue #$n limpio"
