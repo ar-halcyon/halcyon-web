@@ -71,4 +71,5 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/deploy "deploy@$HOST" "deploy $APP $GITHUB_SHA"
+          # Si la red entre GitHub y el VPS se corta, insiste hasta 5 minutos. Reintenta solo la conexión, nunca un deploy ya empezado.
+          ssh -i ~/.ssh/deploy -o ConnectTimeout=20 -o ConnectionAttempts=15 "deploy@$HOST" "deploy $APP $GITHUB_SHA"
