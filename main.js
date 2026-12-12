@@ -176,6 +176,17 @@ const DRAFT_ENDPOINT = "/api/borrador";
       var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       var texts = [];
       while (walker.nextNode()) texts.push(walker.currentNode);
+      /* Dónde está cada palabra antes de partir el título: al separarlas se pierde el ajuste fino
+         entre letras y sin corregirlo se verían correr unos píxeles al final */
+      var spots = [];
+      var range = document.createRange();
+      texts.forEach(function (t) {
+        t.nodeValue.replace(/\S+/g, function (w, at) {
+          range.setStart(t, at);
+          range.setEnd(t, at + w.length);
+          spots.push(range.getBoundingClientRect().left);
+        });
+      });
       texts.forEach(function (t) {
         var frag = document.createDocumentFragment();
         t.nodeValue.split(/(\s+)/).forEach(function (w) {
@@ -191,7 +202,9 @@ const DRAFT_ENDPOINT = "/api/borrador";
         t.parentNode.replaceChild(frag, t);
       });
       var line = -1, top = null;
-      el.querySelectorAll(".wd").forEach(function (w) {
+      el.querySelectorAll(".wd").forEach(function (w, i) {
+        var off = spots[i] - w.getBoundingClientRect().left;
+        if (off && Math.abs(off) < 12) w.style.marginLeft = off + "px";
         var y = w.getBoundingClientRect().bottom;
         if (top === null || y - top > w.offsetHeight * 0.5) { line += 1; top = y; }
         w.firstChild.style.transitionDelay = 150 + line * 130 + "ms";

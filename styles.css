@@ -556,11 +556,13 @@ main:not(:has(.closing)) + .footer .footer__in::before { border-color: transpare
 }
 
 /* Portada: cada renglón asoma desde su línea. Nunca arranca invisible, para no demorar la carga. */
-.ln { clip-path: inset(-.12em -.2em -.2em); }
+/* La máscara va solo dentro de la animación: si quedara fija, cortaría la cola de la "g". */
+.ln { animation: mascara 1.5s var(--ease) backwards; }
 .ln > * { display: inline-block; animation: asomar 1.3s var(--ease) backwards; }
 .ln:nth-child(2) > * { animation-delay: .09s; }
 .ln:nth-child(3) > * { animation-delay: .18s; }
 @keyframes asomar { from { transform: translateY(.42em); } }
+@keyframes mascara { from { clip-path: inset(-.2em -.2em -.2em); } to { clip-path: inset(-.2em -.2em -.6em); } }
 
 /* Al llegar a cada sección: el filete se dibuja, el título sube por renglones, las filas entran */
 .is-line::before { transform: scaleX(0); }
@@ -568,8 +570,8 @@ main:not(:has(.closing)) + .footer .footer__in::before { border-color: transpare
 .is-wait { opacity: 0; }
 .is-rise { opacity: 0; transform: translateY(18px); }
 .is-rise-in { opacity: 1; transform: none; transition: opacity 1s var(--ease), transform 1.1s var(--ease); }
-.wd { display: inline-block; clip-path: inset(-.15em -.3em -.22em); }
-.wd > span { display: inline-block; transform: translateY(1.35em); }
+.wd { display: inline-block; clip-path: inset(-.25em -.3em -.45em); }
+.wd > span { display: inline-block; transform: translateY(1.7em); }
 .is-title-in .wd > span { transform: none; transition: transform 1.2s var(--ease); }
 
 /* Chatbot: el último dígito del reloj gira de 6 a 7 */
