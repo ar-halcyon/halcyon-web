@@ -59,6 +59,7 @@
         <fieldset class="form__step" data-step="1">
           <legend>¿Qué querés <em class="serif">ordenar?</em></legend>
           <p class="form__hint" id="hint-necesidad">Podés marcar más de una.</p>
+          <p class="form__hint form__hint--save">Lo que escribís se va guardando, aunque no llegues a enviarlo, para que puedas retomarlo. <a href="/privacidad.html" target="_blank">Cómo cuidamos tus datos</a>.</p>
           <div class="chips" role="group" aria-labelledby="hint-necesidad" aria-describedby="err-necesidad">
                 <label class="chip"><input type="checkbox" name="necesidad" value="Socios y cuotas"><span>Socios y cuotas</span></label>
                 <label class="chip"><input type="checkbox" name="necesidad" value="Gestión comercial"><span>Gestión comercial</span></label>
@@ -117,6 +118,7 @@
             <p><strong>No pudimos enviar el pedido.</strong> <span id="form-status-text">Probá de nuevo en un momento.</span></p>
             <p>También podés escribirnos por <a href="https://wa.me/5493364006452" target="_blank" rel="noopener">WhatsApp</a> o a <a href="mailto:hola@halcyon.com.ar" data-email>hola@halcyon.com.ar</a>. Lo que escribiste quedó guardado.</p>
           </div>
+          <p class="form__consent">Al enviar aceptás la <a href="/privacidad.html" target="_blank">política de privacidad</a> y que tus datos se guarden en Brasil y pasen por proveedores de Estados Unidos.</p>
           <div class="form__nav">
             <button type="button" class="form__text-btn" data-prev>← Volver</button>
             <button type="submit" class="btn-brick form__submit"><span>Enviar pedido</span></button>
@@ -130,7 +132,11 @@
         </div>
       </div>
 
-      <p class="form__note">¿Preferís escribir directo? Mandanos un mail a <a href="mailto:hola@halcyon.com.ar" data-email>hola@halcyon.com.ar</a>. Usamos tus datos solo para responderte y no los compartimos con nadie. Lo que escribís se va guardando, aunque no llegues a enviarlo, para poder retomar tu consulta.</p>
+      <div class="form__note">
+        <p>¿Preferís escribir directo? Mandanos un mail a <a href="mailto:hola@halcyon.com.ar" data-email>hola@halcyon.com.ar</a>.</p>
+        <p>Usamos tus datos solo para responderte y no se los vendemos ni cedemos a nadie.</p>
+        <p class="form__legal"><a href="/privacidad.html">Política de privacidad</a> <a href="/terminos.html">Términos de uso</a></p>
+      </div>
     </form>
   </main>
 </body>

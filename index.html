@@ -114,39 +114,31 @@
   }
   </script>
 </head>
-<body>
+<body id="inicio">
 
   <a class="skip" href="#contenido">Saltar al contenido</a>
 
-  <!-- Primera pantalla: encabezado y portada -->
-  <div class="cover">
-  <header class="header wrap">
-    <div class="header__bar">
-      <a class="logo" href="#inicio" aria-label="Halcyon Systems, ir al inicio"><b>halcyon</b> <span>systems</span><b class="dot">.</b></a>
-      <nav class="nav" aria-label="Principal">
-        <a href="#servicios">Servicios</a>
-        <a href="#chatbot">Chatbot</a>
-        <a href="#proceso">Cómo trabajamos</a>
-        <a href="#preguntas">Preguntas</a>
-        <a class="nav__soft" href="/clientes.html">Soy cliente</a>
-        <a class="nav__cta" href="/presupuesto.html">Pedí tu presupuesto →</a>
-      </nav>
-      <button class="menu-toggle lbl" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú" hidden>
-        Menú
-        <svg aria-hidden="true" width="22" height="10" viewBox="0 0 22 10"><path d="M0 1h22M0 9h22"/></svg>
-      </button>
+  <!-- Encabezado: queda fijo arriba al bajar -->
+  <header class="header">
+    <div class="wrap">
+      <div class="header__bar">
+        <a class="logo" href="#inicio" aria-label="Halcyon Systems, ir al inicio"><b>halcyon</b> <span>systems</span><b class="dot">.</b></a>
+        <nav class="nav" aria-label="Principal">
+          <a href="#servicios">Servicios</a>
+          <a href="#chatbot">Chatbot</a>
+          <a href="#proceso">Cómo trabajamos</a>
+          <a href="#preguntas">Preguntas</a>
+          <a class="nav__soft" href="/clientes.html">Soy cliente</a>
+          <a class="nav__cta" href="/presupuesto.html">Pedí tu presupuesto <span class="arw" aria-hidden="true">→</span></a>
+        </nav>
+        <button class="menu-toggle lbl" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú" hidden>
+          Menú
+          <svg aria-hidden="true" width="22" height="10" viewBox="0 0 22 10"><path d="M0 1h22M0 9h22"/></svg>
+        </button>
+      </div>
     </div>
     <div class="rule" aria-hidden="true"></div>
   </header>
-
-    <section class="wrap hero" id="inicio" aria-labelledby="hero-titulo">
-      <h1 class="hero__title" id="hero-titulo">Ordenamos <br>la gestión de <br><em class="serif">tu negocio.</em></h1>
-      <div class="hero__foot">
-        <a class="btn" href="/presupuesto.html">Pedí tu presupuesto <span aria-hidden="true">→</span></a>
-        <a class="hero__down" href="#senales"><span class="cue" aria-hidden="true"></span><span class="lbl">Seguí bajando</span></a>
-      </div>
-    </section>
-  </div>
 
   <!-- Menú en celular: índice a pantalla completa -->
   <div class="menu on-ink" id="menu" role="dialog" aria-modal="true" aria-label="Menú" hidden>
@@ -165,72 +157,85 @@
       <a href="/clientes.html"><span class="serif" aria-hidden="true">5</span>Soy cliente</a>
     </nav>
     <div class="menu__foot">
-      <a class="btn btn--paper" href="/presupuesto.html">Pedí tu presupuesto <span aria-hidden="true">→</span></a>
+      <a class="btn btn--paper" href="/presupuesto.html">Pedí tu presupuesto <span class="arw" aria-hidden="true">→</span></a>
       <p><a href="mailto:hola@halcyon.com.ar" data-email>hola@halcyon.com.ar</a></p>
     </div>
   </div>
 
   <main id="contenido">
 
+    <!-- Portada -->
+    <section class="wrap hero" aria-labelledby="hero-titulo">
+      <h1 class="hero__title" id="hero-titulo"><span class="ln"><span>Ordenamos</span></span> <span class="ln"><span>la gestión de</span></span> <span class="ln"><em class="serif">tu negocio.</em></span></h1>
+      <div class="hero__foot">
+        <a class="btn" href="/presupuesto.html">Pedí tu presupuesto <span class="arw" aria-hidden="true">→</span></a>
+        <a class="hero__down" href="#senales"><span class="cue" aria-hidden="true"></span><span class="lbl">Seguí bajando</span></a>
+      </div>
+    </section>
+
     <!-- 01 · Señales -->
-    <section class="wrap signals" id="senales" aria-labelledby="senales-titulo">
-      <div class="grid line">
-        <div class="signals__head">
-          <p class="lbl">Nº 01 — Señales</p>
-          <h2 id="senales-titulo">¿Te suena alguna?</h2>
-        </div>
-        <div class="signals__body">
-          <p class="signals__quote serif"><span aria-hidden="true">i.</span> “Todos los meses, las mismas horas perdidas pasando datos de un lado a otro.”</p>
-          <ul class="signals__list">
-            <li><span class="serif" aria-hidden="true">ii.</span><p>Los cobros se anotan a mano y nadie sabe bien quién debe.</p></li>
-            <li><span class="serif" aria-hidden="true">iii.</span><p>El stock nunca coincide con lo que hay en el depósito.</p></li>
-            <li><span class="serif" aria-hidden="true">iv.</span><p>Cada área tiene su planilla y el mismo dato se carga tres veces.</p></li>
-            <li><span class="serif" aria-hidden="true">v.</span><p>El sistema viejo anda, pero nadie lo puede cambiar.</p></li>
-          </ul>
+    <section class="band band--sand signals" id="senales" aria-labelledby="senales-titulo">
+      <div class="wrap">
+        <div class="grid line line--thick">
+          <div class="signals__head">
+            <p class="lbl">Nº 01 — Señales</p>
+            <h2 id="senales-titulo">¿Te suena alguna?</h2>
+          </div>
+          <div class="signals__body">
+            <p class="signals__quote serif"><span aria-hidden="true">i.</span> “Todos los meses, las mismas horas perdidas pasando datos de un lado a otro.”</p>
+            <ul class="signals__list">
+              <li><span class="serif" aria-hidden="true">ii.</span><p>Los cobros se anotan a mano y nadie sabe bien quién debe.</p></li>
+              <li><span class="serif" aria-hidden="true">iii.</span><p>El stock nunca coincide con lo que hay en el depósito.</p></li>
+              <li><span class="serif" aria-hidden="true">iv.</span><p>Cada área tiene su planilla y el mismo dato se carga tres veces.</p></li>
+              <li><span class="serif" aria-hidden="true">v.</span><p>El sistema viejo anda, pero nadie lo puede cambiar.</p></li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- 02 · Servicios -->
-    <section class="wrap services" id="servicios" aria-labelledby="servicios-titulo">
-      <div class="grid line line--thick">
-        <p class="lbl sec__lbl">Nº 02 — Servicios</p>
-        <h2 class="h2 h2--xl sec__title" id="servicios-titulo">Lo que hacemos, <em class="serif">sin vueltas.</em></h2>
-      </div>
-      <div class="rows">
-        <article class="row">
-          <span class="row__num serif" aria-hidden="true">1</span>
-          <h3>Socios y cuotas</h3>
-          <p>El padrón, las cuotas, los cobradores y quién está atrasado, en un solo lugar.</p>
-          <a class="row__go" href="/presupuesto.html?servicio=Socios%20y%20cuotas" aria-label="Presupuestar socios y cuotas">Presupuestar →</a>
-        </article>
-        <article class="row">
-          <span class="row__num serif" aria-hidden="true">2</span>
-          <h3>Gestión comercial</h3>
-          <p>Ventas, facturación, stock y clientes conectados. Cada venta se carga una sola vez y el stock se descuenta solo.</p>
-          <a class="row__go" href="/presupuesto.html?servicio=Gesti%C3%B3n%20comercial" aria-label="Presupuestar gestión comercial">Presupuestar →</a>
-        </article>
-        <article class="row">
-          <span class="row__num serif" aria-hidden="true">3</span>
-          <h3>Automatizaciones</h3>
-          <p>Recordatorios de pago, avisos y carga de datos que hoy hace alguien a mano, funcionando solos.</p>
-          <a class="row__go" href="/presupuesto.html?servicio=Automatizaciones" aria-label="Presupuestar automatizaciones">Presupuestar →</a>
-        </article>
-        <article class="row">
-          <span class="row__num serif" aria-hidden="true">4</span>
-          <h3>Tableros y reportes</h3>
-          <p>Los números que mirás todos los meses, en una pantalla que se actualiza sola.</p>
-          <a class="row__go" href="/presupuesto.html?servicio=Tableros%20y%20reportes" aria-label="Presupuestar tableros y reportes">Presupuestar →</a>
-        </article>
+    <section class="band services" id="servicios" aria-labelledby="servicios-titulo">
+      <div class="wrap">
+        <div class="grid line line--thick">
+          <p class="lbl sec__lbl">Nº 02 — Servicios</p>
+          <h2 class="h2 h2--xl sec__title" id="servicios-titulo">Lo que hacemos, <em class="serif">sin vueltas.</em></h2>
+        </div>
+        <div class="rows">
+          <article class="row">
+            <span class="row__num serif" aria-hidden="true">1</span>
+            <h3>Socios y cuotas</h3>
+            <p>El padrón, las cuotas, los cobradores y quién está atrasado, en un solo lugar.</p>
+            <a class="row__go" href="/presupuesto.html?servicio=Socios%20y%20cuotas" aria-label="Presupuestar socios y cuotas">Presupuestar <span class="arw" aria-hidden="true">→</span></a>
+          </article>
+          <article class="row">
+            <span class="row__num serif" aria-hidden="true">2</span>
+            <h3>Gestión comercial</h3>
+            <p>Ventas, facturación, stock y clientes conectados. Cada venta se carga una sola vez y el stock se descuenta solo.</p>
+            <a class="row__go" href="/presupuesto.html?servicio=Gesti%C3%B3n%20comercial" aria-label="Presupuestar gestión comercial">Presupuestar <span class="arw" aria-hidden="true">→</span></a>
+          </article>
+          <article class="row">
+            <span class="row__num serif" aria-hidden="true">3</span>
+            <h3>Automatizaciones</h3>
+            <p>Recordatorios de pago, avisos y carga de datos que hoy hace alguien a mano, funcionando solos.</p>
+            <a class="row__go" href="/presupuesto.html?servicio=Automatizaciones" aria-label="Presupuestar automatizaciones">Presupuestar <span class="arw" aria-hidden="true">→</span></a>
+          </article>
+          <article class="row">
+            <span class="row__num serif" aria-hidden="true">4</span>
+            <h3>Tableros y reportes</h3>
+            <p>Los números que mirás todos los meses, en una pantalla que se actualiza sola.</p>
+            <a class="row__go" href="/presupuesto.html?servicio=Tableros%20y%20reportes" aria-label="Presupuestar tableros y reportes">Presupuestar <span class="arw" aria-hidden="true">→</span></a>
+          </article>
+        </div>
       </div>
     </section>
 
     <!-- 03 · Chatbot -->
-    <section class="on-ink chatbot" id="chatbot" aria-labelledby="chatbot-titulo">
+    <section class="band on-ink chatbot" id="chatbot" aria-labelledby="chatbot-titulo">
       <div class="wrap">
-        <p class="lbl chatbot__lbl">Nº 03 — Chatbot</p>
+        <p class="lbl line line--thick">Nº 03 — Chatbot</p>
         <div class="grid chatbot__grid">
-          <p class="chatbot__clock serif" aria-hidden="true">23:47</p>
+          <p class="chatbot__clock serif" aria-hidden="true">23:4<span class="tick">7</span></p>
           <h2 id="chatbot-titulo">La consulta llega igual. Ahora alguien la contesta.</h2>
           <ol class="chat" aria-label="Ejemplo de conversación con el asistente">
             <li><p class="lbl">23:47 · Cliente</p><p class="serif">Hola, ¿mañana abren a la mañana?</p></li>
@@ -238,29 +243,31 @@
             <li><p class="lbl">23:48 · Cliente</p><p class="serif">Sí, dale.</p></li>
             <li class="is-bot"><p class="lbl">23:48 · Asistente</p><p>Listo. Te llaman mañana a primera hora.</p></li>
           </ol>
-          <a class="chatbot__go" href="/presupuesto.html?servicio=Chatbot">Presupuestar un chatbot →</a>
+          <a class="chatbot__go" href="/presupuesto.html?servicio=Chatbot">Presupuestar un chatbot <span class="arw" aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
 
     <!-- 04 · Cómo trabajamos -->
-    <section class="wrap section" id="proceso" aria-labelledby="proceso-titulo">
-      <div class="grid line line--thick">
-        <p class="lbl sec__lbl">Nº 04 — Cómo trabajamos</p>
-        <h2 class="h2 sec__title" id="proceso-titulo">De la primera charla al sistema andando.</h2>
+    <section class="band" id="proceso" aria-labelledby="proceso-titulo">
+      <div class="wrap">
+        <div class="grid line line--thick">
+          <p class="lbl sec__lbl">Nº 04 — Cómo trabajamos</p>
+          <h2 class="h2 sec__title" id="proceso-titulo">De la primera charla al sistema andando.</h2>
+        </div>
+        <ol class="steps">
+          <li><span class="steps__num serif" aria-hidden="true">1.</span><div><h3>Charla de 30 minutos</h3><p>Por videollamada.</p></div></li>
+          <li><span class="steps__num serif" aria-hidden="true">2.</span><div><h3>Propuesta escrita</h3><p>Alcance, plazos y precio.</p></div></li>
+          <li><span class="steps__num serif" aria-hidden="true">3.</span><div><h3>Desarrollo por etapas</h3><p>Con capacitación en cada entrega.</p></div></li>
+          <li><span class="steps__num serif" aria-hidden="true">4.</span><div><h3>Seguimos con vos</h3><p>Soporte en 1 día hábil.</p></div></li>
+        </ol>
       </div>
-      <ol class="steps">
-        <li><span class="steps__num serif" aria-hidden="true">1.</span><div><h3>Charla de 30 minutos</h3><p>Por videollamada.</p></div></li>
-        <li><span class="steps__num serif" aria-hidden="true">2.</span><div><h3>Propuesta escrita</h3><p>Alcance, plazos y precio.</p></div></li>
-        <li><span class="steps__num serif" aria-hidden="true">3.</span><div><h3>Desarrollo por etapas</h3><p>Con capacitación en cada entrega.</p></div></li>
-        <li><span class="steps__num serif" aria-hidden="true">4.</span><div><h3>Seguimos con vos</h3><p>Soporte en 1 día hábil.</p></div></li>
-      </ol>
     </section>
 
     <!-- 05 · Quiénes somos -->
-    <section class="about" id="quienes-somos" aria-labelledby="quienes-titulo">
+    <section class="band band--white about" id="quienes-somos" aria-labelledby="quienes-titulo">
       <div class="wrap">
-        <p class="lbl">Nº 05 — Quiénes somos</p>
+        <p class="lbl line line--thick">Nº 05 — Quiénes somos</p>
         <blockquote class="serif">“Cuando escribís, te responde alguien que conoce tu sistema.”</blockquote>
         <div class="grid about__grid">
           <h2 id="quienes-titulo">Un equipo chico, de trato directo.</h2>
@@ -270,38 +277,46 @@
     </section>
 
     <!-- 06 · Preguntas (el mismo texto va como datos estructurados FAQPage en el encabezado) -->
-    <section class="wrap section" id="preguntas" aria-labelledby="preguntas-titulo">
-      <div class="grid line line--thick">
-        <p class="lbl sec__lbl">Nº 06 — Preguntas</p>
-        <h2 class="h2 sec__title" id="preguntas-titulo">Lo que nos preguntan siempre.</h2>
-      </div>
-      <div class="faq">
-        <div><h3>¿Cuánto cuesta un sistema?</h3><p>Depende de qué haya que resolver. Te lo pasamos por escrito después de la primera charla.</p></div>
-        <div><h3>¿Cuánto tarda?</h3><p>Va por etapas, empezando por lo que más te urge.</p></div>
-        <div><h3>Ya tengo planillas o un sistema viejo.</h3><p>Partimos de lo que usás hoy y pasamos tus datos.</p></div>
-        <div><h3>¿Trabajan con todo el país?</h3><p>Sí, por videollamada, WhatsApp o mail.</p></div>
-        <div><h3>¿Qué pasa después de la entrega?</h3><p>Seguimos con mantenimiento mensual.</p></div>
-        <div><h3>¿Tengo que saber de sistemas?</h3><p>No. Nos contás el problema con tus palabras.</p></div>
+    <section class="band band--sand" id="preguntas" aria-labelledby="preguntas-titulo">
+      <div class="wrap">
+        <div class="grid line line--thick">
+          <p class="lbl sec__lbl">Nº 06 — Preguntas</p>
+          <h2 class="h2 sec__title" id="preguntas-titulo">Lo que nos preguntan siempre.</h2>
+        </div>
+        <div class="faq">
+          <div><h3>¿Cuánto cuesta un sistema?</h3><p>Depende de qué haya que resolver. Te lo pasamos por escrito después de la primera charla.</p></div>
+          <div><h3>¿Cuánto tarda?</h3><p>Va por etapas, empezando por lo que más te urge.</p></div>
+          <div><h3>Ya tengo planillas o un sistema viejo.</h3><p>Partimos de lo que usás hoy y pasamos tus datos.</p></div>
+          <div><h3>¿Trabajan con todo el país?</h3><p>Sí, por videollamada, WhatsApp o mail.</p></div>
+          <div><h3>¿Qué pasa después de la entrega?</h3><p>Seguimos con mantenimiento mensual.</p></div>
+          <div><h3>¿Tengo que saber de sistemas?</h3><p>No. Nos contás el problema con tus palabras.</p></div>
+        </div>
       </div>
     </section>
 
     <!-- Cierre -->
-    <section class="wrap closing" aria-labelledby="cierre-titulo">
-      <div class="closing__box">
+    <section class="band on-ink closing" aria-labelledby="cierre-titulo">
+      <div class="wrap closing__box">
         <h2 id="cierre-titulo">Empecemos por <em class="serif">una charla.</em></h2>
-        <a class="btn" href="/presupuesto.html">Pedí tu presupuesto <span aria-hidden="true">→</span></a>
+        <a class="btn btn--paper" href="/presupuesto.html">Pedí tu presupuesto <span class="arw" aria-hidden="true">→</span></a>
       </div>
     </section>
 
   </main>
 
-  <footer class="wrap footer">
-    <p class="footer__logo"><b>halcyon</b><b class="dot">.</b><br><span>systems</span></p>
-    <p class="footer__claim">Software de gestión a medida · Todo el país</p>
-    <div class="footer__links">
-      <a href="mailto:hola@halcyon.com.ar" data-email>hola@halcyon.com.ar</a>
-      <a href="/clientes.html">Soy cliente</a>
-      <span>© 2026 Halcyon Systems</span>
+  <footer class="footer on-ink">
+    <div class="wrap footer__in">
+      <p class="footer__logo"><b>halcyon</b><b class="dot">.</b><br><span>systems</span></p>
+      <p class="footer__claim">Software de gestión a medida · Todo el país</p>
+      <div class="footer__links">
+        <a href="mailto:hola@halcyon.com.ar" data-email>hola@halcyon.com.ar</a>
+        <a href="/clientes.html">Soy cliente</a>
+      </div>
+      <div class="footer__legal">
+        <span>© 2026 Halcyon Systems</span>
+        <a href="/privacidad.html">Política de privacidad</a>
+        <a href="/terminos.html">Términos de uso</a>
+      </div>
     </div>
   </footer>
 </body>

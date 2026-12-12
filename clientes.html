@@ -30,21 +30,23 @@
 
   <a class="skip" href="#contenido">Saltar al contenido</a>
 
-  <header class="header wrap">
-    <div class="header__bar">
-      <a class="logo" href="/" aria-label="Halcyon Systems, ir al inicio"><b>halcyon</b> <span>systems</span><b class="dot">.</b></a>
-      <nav class="nav" aria-label="Principal">
-        <a href="/#servicios">Servicios</a>
-        <a href="/#chatbot">Chatbot</a>
-        <a href="/#proceso">Cómo trabajamos</a>
-        <a href="/#preguntas">Preguntas</a>
-        <a class="nav__soft" href="/clientes.html" aria-current="page">Soy cliente</a>
-        <a class="nav__cta" href="/presupuesto.html">Pedí tu presupuesto →</a>
-      </nav>
-      <button class="menu-toggle lbl" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú" hidden>
-        Menú
-        <svg aria-hidden="true" width="22" height="10" viewBox="0 0 22 10"><path d="M0 1h22M0 9h22"/></svg>
-      </button>
+  <header class="header">
+    <div class="wrap">
+      <div class="header__bar">
+        <a class="logo" href="/" aria-label="Halcyon Systems, ir al inicio"><b>halcyon</b> <span>systems</span><b class="dot">.</b></a>
+        <nav class="nav" aria-label="Principal">
+          <a href="/#servicios">Servicios</a>
+          <a href="/#chatbot">Chatbot</a>
+          <a href="/#proceso">Cómo trabajamos</a>
+          <a href="/#preguntas">Preguntas</a>
+          <a class="nav__soft" href="/clientes.html" aria-current="page">Soy cliente</a>
+          <a class="nav__cta" href="/presupuesto.html">Pedí tu presupuesto <span class="arw" aria-hidden="true">→</span></a>
+        </nav>
+        <button class="menu-toggle lbl" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú" hidden>
+          Menú
+          <svg aria-hidden="true" width="22" height="10" viewBox="0 0 22 10"><path d="M0 1h22M0 9h22"/></svg>
+        </button>
+      </div>
     </div>
     <div class="rule" aria-hidden="true"></div>
   </header>
@@ -66,7 +68,7 @@
       <a href="/clientes.html" aria-current="page"><span class="serif" aria-hidden="true">5</span>Soy cliente</a>
     </nav>
     <div class="menu__foot">
-      <a class="btn btn--paper" href="/presupuesto.html">Pedí tu presupuesto <span aria-hidden="true">→</span></a>
+      <a class="btn btn--paper" href="/presupuesto.html">Pedí tu presupuesto <span class="arw" aria-hidden="true">→</span></a>
       <p><a href="mailto:hola@halcyon.com.ar" data-email>hola@halcyon.com.ar</a></p>
     </div>
   </div>
@@ -89,44 +91,46 @@
             <p class="lbl">Portal</p>
             <p class="notice__title">Entrá a <em class="serif">tu portal.</em></p>
             <p>Mirá tus facturas, pagá y pedí soporte desde un solo lugar.</p>
-            <a class="btn" id="portal-link" href="#contenido">Entrar al portal <span aria-hidden="true">→</span></a>
+            <a class="btn" id="portal-link" href="#contenido">Entrar al portal <span class="arw" aria-hidden="true">→</span></a>
           </div>
         </aside>
       </div>
     </section>
 
     <!-- 01 · Contacto -->
-    <section class="wrap services" aria-labelledby="contacto-titulo">
-      <div class="grid line line--thick">
-        <p class="lbl sec__lbl">Nº 01 — Contacto</p>
-        <h2 class="h2 h2--xl sec__title" id="contacto-titulo">¿Qué necesitás <em class="serif">hoy?</em></h2>
-      </div>
-      <div class="rows">
-        <article class="row">
-          <span class="row__num serif" aria-hidden="true">1</span>
-          <h3>Algo no funciona</h3>
-          <p>Contanos qué pasó y en qué pantalla. Si podés, sumá una captura.</p>
-          <a class="row__go" href="mailto:hola@halcyon.com.ar?subject=Problema%20en%20el%20sistema" aria-label="Reportar un problema por mail">Reportar →</a>
-        </article>
-        <article class="row">
-          <span class="row__num serif" aria-hidden="true">2</span>
-          <h3>¿Cómo se hace…?</h3>
-          <p>Dudas de uso o capacitación para alguien nuevo de tu equipo.</p>
-          <a class="row__go" href="mailto:hola@halcyon.com.ar?subject=Consulta" aria-label="Hacer una consulta por mail">Consultar →</a>
-        </article>
-        <article class="row">
-          <span class="row__num serif" aria-hidden="true">3</span>
-          <h3>Quiero sumar algo</h3>
-          <p>Un reporte, una pantalla nueva, un aviso automático o el chatbot.</p>
-          <a class="row__go" href="mailto:hola@halcyon.com.ar?subject=Quiero%20sumar%20algo" aria-label="Pedir una mejora por mail">Pedir →</a>
-        </article>
+    <section class="band band--sand services" aria-labelledby="contacto-titulo">
+      <div class="wrap">
+        <div class="grid line line--thick">
+          <p class="lbl sec__lbl">Nº 01 — Contacto</p>
+          <h2 class="h2 h2--xl sec__title" id="contacto-titulo">¿Qué necesitás <em class="serif">hoy?</em></h2>
+        </div>
+        <div class="rows">
+          <article class="row">
+            <span class="row__num serif" aria-hidden="true">1</span>
+            <h3>Algo no funciona</h3>
+            <p>Contanos qué pasó y en qué pantalla. Si podés, sumá una captura.</p>
+            <a class="row__go" href="mailto:hola@halcyon.com.ar?subject=Problema%20en%20el%20sistema" aria-label="Reportar un problema por mail">Reportar <span class="arw" aria-hidden="true">→</span></a>
+          </article>
+          <article class="row">
+            <span class="row__num serif" aria-hidden="true">2</span>
+            <h3>¿Cómo se hace…?</h3>
+            <p>Dudas de uso o capacitación para alguien nuevo de tu equipo.</p>
+            <a class="row__go" href="mailto:hola@halcyon.com.ar?subject=Consulta" aria-label="Hacer una consulta por mail">Consultar <span class="arw" aria-hidden="true">→</span></a>
+          </article>
+          <article class="row">
+            <span class="row__num serif" aria-hidden="true">3</span>
+            <h3>Quiero sumar algo</h3>
+            <p>Un reporte, una pantalla nueva, un aviso automático o el chatbot.</p>
+            <a class="row__go" href="mailto:hola@halcyon.com.ar?subject=Quiero%20sumar%20algo" aria-label="Pedir una mejora por mail">Pedir <span class="arw" aria-hidden="true">→</span></a>
+          </article>
+        </div>
       </div>
     </section>
 
     <!-- 02 · Mantenimiento -->
-    <section class="about" aria-labelledby="cubierto-titulo">
+    <section class="band band--white" aria-labelledby="cubierto-titulo">
       <div class="wrap">
-        <div class="grid">
+        <div class="grid line line--thick">
           <p class="lbl sec__lbl">Nº 02 — Mantenimiento</p>
           <h2 class="h2 sec__title" id="cubierto-titulo">Lo que ya está <em class="serif">cubierto.</em></h2>
         </div>
@@ -150,22 +154,28 @@
       </div>
     </section>
 
-    <section class="wrap closing closing--top" aria-labelledby="cta-titulo">
-      <div class="closing__box">
+    <section class="band on-ink closing" aria-labelledby="cta-titulo">
+      <div class="wrap closing__box">
         <h2 id="cta-titulo">¿Todavía no sos <em class="serif">cliente?</em></h2>
-        <a class="btn" href="/presupuesto.html">Pedí tu presupuesto <span aria-hidden="true">→</span></a>
+        <a class="btn btn--paper" href="/presupuesto.html">Pedí tu presupuesto <span class="arw" aria-hidden="true">→</span></a>
       </div>
     </section>
 
   </main>
 
-  <footer class="wrap footer">
-    <p class="footer__logo"><b>halcyon</b><b class="dot">.</b><br><span>systems</span></p>
-    <p class="footer__claim">Software de gestión a medida · Todo el país</p>
-    <div class="footer__links">
-      <a href="mailto:hola@halcyon.com.ar" data-email>hola@halcyon.com.ar</a>
-      <a href="/">Inicio</a>
-      <span>© 2026 Halcyon Systems</span>
+  <footer class="footer on-ink">
+    <div class="wrap footer__in">
+      <p class="footer__logo"><b>halcyon</b><b class="dot">.</b><br><span>systems</span></p>
+      <p class="footer__claim">Software de gestión a medida · Todo el país</p>
+      <div class="footer__links">
+        <a href="mailto:hola@halcyon.com.ar" data-email>hola@halcyon.com.ar</a>
+        <a href="/">Inicio</a>
+      </div>
+      <div class="footer__legal">
+        <span>© 2026 Halcyon Systems</span>
+        <a href="/privacidad.html">Política de privacidad</a>
+        <a href="/terminos.html">Términos de uso</a>
+      </div>
     </div>
   </footer>
 </body>

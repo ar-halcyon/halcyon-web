@@ -25,6 +25,8 @@ const DRAFT_ENDPOINT = "/api/borrador";
 (function () {
   "use strict";
 
+  var reduceMotion = !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   /* 0. Medición de visitas (Cloudflare Web Analytics) */
   if (CF_ANALYTICS_TOKEN) {
     var beacon = document.createElement("script");
@@ -78,8 +80,16 @@ const DRAFT_ENDPOINT = "/api/borrador";
     var closeBtn = menu.querySelector(".menu__close");
     toggle.hidden = false;
 
+    var closing = null;
     var setOpen = function (open) {
-      menu.hidden = !open;
+      clearTimeout(closing);
+      menu.classList.remove("is-closing");
+      if (open || reduceMotion) menu.hidden = !open;
+      else {
+        /* El telón sube y recién ahí se oculta */
+        menu.classList.add("is-closing");
+        closing = setTimeout(function () { menu.hidden = true; menu.classList.remove("is-closing"); }, 370);
+      }
       document.body.classList.toggle("menu-open", open);
       toggle.setAttribute("aria-expanded", String(open));
       if (open) closeBtn.focus();
@@ -92,7 +102,7 @@ const DRAFT_ENDPOINT = "/api/borrador";
       if (e.target.closest("a")) setOpen(false);
     });
     document.addEventListener("keydown", function (e) {
-      if (menu.hidden) return;
+      if (menu.hidden || menu.classList.contains("is-closing")) return;
       if (e.key === "Escape") { setOpen(false); return; }
       /* El foco queda dentro del menú mientras está abierto */
       if (e.key === "Tab") {
@@ -108,12 +118,128 @@ const DRAFT_ENDPOINT = "/api/borrador";
     });
   }
 
+  /* Deja que :active responda al toque en iPhone */
+  document.addEventListener("touchstart", function () {}, { passive: true });
+
+  var hasIO = "IntersectionObserver" in window;
+
+  /* Encabezado: subraya la sección en la que está la visita */
+  var links = {};
+  document.querySelectorAll('.nav a[href^="#"]').forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+  var sections = document.querySelectorAll("main > section");
+  if (hasIO && Object.keys(links).length) {
+    /* Franja fina a un tercio de la pantalla: siempre la cruza una sola sección */
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var a = links[e.target.id];
+        if (!a) return;
+        if (e.isIntersecting) a.setAttribute("aria-current", "location");
+        else a.removeAttribute("aria-current");
+      });
+    }, { rootMargin: "-35% 0px -64% 0px" });
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+
+  /* Movimiento al llegar a cada sección (los estilos, en "Movimiento" de styles.css).
+     Solo se prepara lo que todavía no se ve: lo que ya está en pantalla no parpadea. */
+  if (hasIO && !reduceMotion) {
+    var later = function (fn, ms) { setTimeout(fn, ms); };
+    var below = function (el) { return el.getBoundingClientRect().top > window.innerHeight * 0.92; };
+    var plans = new Map(); /* elemento → qué hacer cuando aparece */
+    var plan = function (sel, prepare, play) {
+      document.querySelectorAll(sel).forEach(function (el) {
+        if (!below(el)) return;
+        prepare(el);
+        plans.set(el, play);
+      });
+    };
+    /* Reparte en el tiempo lo que aparece junto: cada uno espera al anterior */
+    var queue = function (gap) {
+      var next = 0;
+      return function () {
+        var now = Date.now();
+        var wait = Math.max(0, next - now);
+        next = now + wait + gap;
+        return wait;
+      };
+    };
+
+    plan(".line", function (el) { el.classList.add("is-line"); }, function (el) {
+      el.classList.add("is-line-in");
+      later(function () { el.classList.remove("is-line", "is-line-in"); }, 1200);
+    });
+
+    /* Títulos: se parten en palabras solo mientras dura la animación, para que cada renglón
+       suba con su propio retraso; después queda el HTML original */
+    var rise = function (el) {
+      var html = el.innerHTML;
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      var texts = [];
+      while (walker.nextNode()) texts.push(walker.currentNode);
+      texts.forEach(function (t) {
+        var frag = document.createDocumentFragment();
+        t.nodeValue.split(/(\s+)/).forEach(function (w) {
+          if (!w) return;
+          if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+          var outer = document.createElement("span");
+          var inner = document.createElement("span");
+          outer.className = "wd";
+          inner.textContent = w;
+          outer.appendChild(inner);
+          frag.appendChild(outer);
+        });
+        t.parentNode.replaceChild(frag, t);
+      });
+      var line = -1, top = null;
+      el.querySelectorAll(".wd").forEach(function (w) {
+        var y = w.getBoundingClientRect().bottom;
+        if (top === null || y - top > w.offsetHeight * 0.5) { line += 1; top = y; }
+        w.firstChild.style.transitionDelay = 150 + line * 130 + "ms";
+      });
+      el.classList.remove("is-wait");
+      void el.offsetWidth; /* fija el punto de partida antes de animar */
+      el.classList.add("is-title-in");
+      later(function () { el.innerHTML = html; el.classList.remove("is-title-in"); }, 1500 + line * 130);
+    };
+    plan("main .band h2, main blockquote, .signals__quote", function (el) { el.classList.add("is-wait"); }, rise);
+
+    var enter = function (next) {
+      return function (el) {
+        var wait = next();
+        el.style.transitionDelay = wait + "ms";
+        el.classList.add("is-rise-in");
+        later(function () { el.classList.remove("is-rise", "is-rise-in"); el.style.transitionDelay = ""; }, wait + 1200);
+      };
+    };
+    var hold = function (el) { el.classList.add("is-rise"); };
+    plan(".row, .steps li, .faq > div, .signals__list li, .covered__list li, .covered__tips, .about__grid p, .closing .btn", hold, enter(queue(90)));
+    /* La conversación aparece mensaje por mensaje, como si estuviera pasando */
+    plan(".chat li", hold, enter(queue(900)));
+
+    plan(".chatbot__clock", function (el) {
+      var d = el.querySelector(".tick");
+      d.innerHTML = '<span class="tick__d tick__old">6</span><span class="tick__d tick__new">7</span>';
+      el.classList.add("is-tick");
+    }, function (el) {
+      later(function () { el.classList.add("is-tick-in"); }, 700);
+      later(function () { el.querySelector(".tick").textContent = "7"; el.classList.remove("is-tick", "is-tick-in"); }, 2300);
+    });
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        plans.get(e.target)(e.target);
+      });
+    }, { rootMargin: "0px 0px -10% 0px" });
+    plans.forEach(function (play, el) { io.observe(el); });
+  }
+
   /* Botones de mail del portal */
   document.querySelectorAll("[data-email-btn]").forEach(function (a) { a.href = "mailto:" + EMAIL; });
 
   /* 5. Formulario de presupuesto: dos pasos, borrador guardado en este navegador
      y envío automático a FORM_ENDPOINT (sin abrir el programa de correo) */
-  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (form) {
     var steps = Array.prototype.slice.call(form.querySelectorAll(".form__step"));
     var progress = form.querySelector(".form__progress");

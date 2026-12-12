@@ -85,6 +85,8 @@ async function abrirBase(file) {
                             ON CONFLICT(id) DO UPDATE SET actualizado = excluded.actualizado, paso = excluded.paso, datos = excluded.datos
                             WHERE borradores.enviado = 0`),
       borradorEnviado: db.prepare(`UPDATE borradores SET enviado = 1, pedido_id = ?, actualizado = ? WHERE id = ?`),
+      vencidosBorradores: db.prepare(`DELETE FROM borradores WHERE actualizado < ?`),
+      vencidosPedidos: db.prepare(`DELETE FROM pedidos WHERE creado < ?`),
     };
     return {
       tipo: "sqlite",
@@ -100,6 +102,9 @@ async function abrirBase(file) {
       },
       guardarBorrador(b) { q.borrador.run(b.id, ahora(), ahora(), b.paso, JSON.stringify(b.datos)); },
       borradorEnviado(id, pedidoId) { if (id) q.borradorEnviado.run(pedidoId, ahora(), id); },
+      borrarVencidos(antesBorradores, antesPedidos) {
+        return { borradores: Number(q.vencidosBorradores.run(antesBorradores).changes), pedidos: Number(q.vencidosPedidos.run(antesPedidos).changes) };
+      },
     };
   } catch (err) {
     console.warn("SQLite no disponible (" + err.message + "). Se guarda en archivos JSON Lines.");
@@ -112,6 +117,7 @@ async function abrirBase(file) {
       pendientes() { return []; },
       async guardarBorrador(b) { await linea("borradores", b); },
       async borradorEnviado(id, pedidoId) { if (id) await linea("borradores", { evento: "enviado", id, pedidoId }); },
+      borrarVencidos() { return { borradores: 0, pedidos: 0 }; }, // el respaldo en archivos no se limpia solo
     };
   }
 }
@@ -259,7 +265,7 @@ function responder(res, status, body, comoHtml = false) {
       ? "Faltan datos: elegí qué querés resolver y dejanos tu nombre y un teléfono o mail."
       : "No pudimos enviar el pedido. Probá de nuevo en un momento o escribinos a hola@halcyon.com.ar.";
   res.writeHead(status, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
-  res.end(`<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${ok ? "Pedido recibido" : "No se pudo enviar"} | Halcyon Systems</title><link rel="stylesheet" href="/styles.css"></head><body><main class="wrap section form-reply"><h1 class="h2">${ok ? "Gracias" : "Algo salió mal"}</h1><p>${esc(msg)}</p><a class="btn btn--primary" href="/${ok ? "" : "presupuesto.html"}">Volver a la web</a></main></body></html>`);
+  res.end(`<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${ok ? "Pedido recibido" : "No se pudo enviar"} | Halcyon Systems</title><link rel="stylesheet" href="/styles.css"></head><body><main class="wrap band form-reply"><h1 class="h2">${ok ? "Gracias" : "Algo salió mal"}</h1><p>${esc(msg)}</p><a class="btn btn--primary" href="/${ok ? "" : "presupuesto.html"}">Volver a la web</a></main></body></html>`);
 }
 
 async function manejarPresupuesto(req, res, base) {
@@ -344,7 +350,24 @@ async function reintentarMails(base) {
   }
 }
 
+/* Borrado de datos vencidos: al arrancar y una vez por día. Es definitivo.
+   Los plazos están prometidos en privacidad.html ("Cuánto tiempo los guardamos"): si cambian acá, cambiarlos también ahí. */
+const DIAS_BORRADOR = 30;
+const ANIOS_PEDIDO = 2;
+function borrarVencidos(base) {
+  try {
+    const limitePedidos = new Date();
+    limitePedidos.setFullYear(limitePedidos.getFullYear() - ANIOS_PEDIDO);
+    const n = base.borrarVencidos(new Date(Date.now() - DIAS_BORRADOR * 864e5).toISOString(), limitePedidos.toISOString());
+    if (n.borradores || n.pedidos) console.log(`Datos vencidos borrados: ${n.borradores} borradores, ${n.pedidos} pedidos`);
+  } catch (err) {
+    console.error("No se pudieron borrar los datos vencidos", err);
+  }
+}
+
 const base = await abrirBase(cfg.dbPath);
+borrarVencidos(base);
+setInterval(() => borrarVencidos(base), 864e5).unref();
 if (!cfg.resendKey) console.warn("Atención: falta RESEND_API_KEY. Los pedidos se guardan pero no se manda el mail.");
 setInterval(() => reintentarMails(base).catch(() => {}), 600e3).unref();
 
