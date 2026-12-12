@@ -41,8 +41,8 @@ jobs:
           push: true
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           tags: |
-            ghcr.io/lausciaca/halcyon-web:${{ github.sha }}
-            ghcr.io/lausciaca/halcyon-web:latest
+            ghcr.io/ar-halcyon/halcyon-web:${{ github.sha }}
+            ghcr.io/ar-halcyon/halcyon-web:latest
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
       - name: Imagen api
@@ -53,8 +53,8 @@ jobs:
           push: true
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           tags: |
-            ghcr.io/lausciaca/halcyon-api:${{ github.sha }}
-            ghcr.io/lausciaca/halcyon-api:latest
+            ghcr.io/ar-halcyon/halcyon-api:${{ github.sha }}
+            ghcr.io/ar-halcyon/halcyon-api:latest
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
 
