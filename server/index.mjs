@@ -259,7 +259,7 @@ function responder(res, status, body, comoHtml = false) {
       ? "Faltan datos: elegí qué querés resolver y dejanos tu nombre y un teléfono o mail."
       : "No pudimos enviar el pedido. Probá de nuevo en un momento o escribinos a hola@halcyon.com.ar.";
   res.writeHead(status, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
-  res.end(`<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${ok ? "Pedido recibido" : "No se pudo enviar"} | Halcyon Systems</title><link rel="stylesheet" href="/styles.css"></head><body><main class="wrap section form-reply"><h1 class="h2">${ok ? "Gracias" : "Algo salió mal"}</h1><p>${esc(msg)}</p><a class="btn btn--primary" href="/${ok ? "" : "#presupuesto"}">Volver a la web</a></main></body></html>`);
+  res.end(`<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${ok ? "Pedido recibido" : "No se pudo enviar"} | Halcyon Systems</title><link rel="stylesheet" href="/styles.css"></head><body><main class="wrap section form-reply"><h1 class="h2">${ok ? "Gracias" : "Algo salió mal"}</h1><p>${esc(msg)}</p><a class="btn btn--primary" href="/${ok ? "" : "presupuesto.html"}">Volver a la web</a></main></body></html>`);
 }
 
 async function manejarPresupuesto(req, res, base) {

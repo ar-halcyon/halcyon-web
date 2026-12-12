@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pedí tu presupuesto | Halcyon Systems</title>
+  <meta name="description" content="Contanos qué querés ordenar en 2 pasos. Te respondemos en 1 día hábil y te mandamos una propuesta escrita con alcance, plazos y precio.">
+  <link rel="canonical" href="https://halcyon.com.ar/presupuesto.html">
+  <meta name="theme-color" content="#FAF8F5">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:site_name" content="Halcyon Systems">
+  <meta property="og:url" content="https://halcyon.com.ar/presupuesto.html">
+  <meta property="og:title" content="Pedí tu presupuesto | Halcyon Systems">
+  <meta property="og:description" content="2 pasos · respuesta en 1 día hábil.">
+  <meta property="og:image" content="https://halcyon.com.ar/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <link rel="preload" href="/fonts/nunito-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/newsreader-latin-opsz-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/main.js" defer></script>
+</head>
+<body class="quote">
+
+  <a class="skip" href="#quote-form">Saltar al formulario</a>
+
+  <header class="wrap quote__header">
+    <a class="logo" href="/" aria-label="Halcyon Systems, ir al inicio"><b>halcyon</b> <span>systems</span><b class="dot">.</b></a>
+    <p class="lbl">Pedí tu presupuesto · 2 pasos · respuesta en 1 día hábil</p>
+  </header>
+
+  <main class="wrap quote__main" id="contenido">
+    <h1 class="visually-hidden">Pedí tu presupuesto</h1>
+
+    <!-- Los id, name y value los usan main.js y server/index.mjs: no cambiarlos por separado -->
+    <form class="quote-form" id="quote-form" action="/api/presupuesto" method="post" novalidate aria-label="Pedir presupuesto">
+
+      <div class="form__progress" data-step="1">
+        <p class="lbl" aria-hidden="true">Paso</p>
+        <p class="form__num serif" aria-hidden="true"><span id="form-step-num">1</span><small>/2</small></p>
+        <p class="visually-hidden" id="form-step-label">Paso 1 de 2</p>
+      </div>
+
+      <div class="form__main">
+        <p class="visually-hidden" id="form-live" aria-live="polite"></p>
+
+        <!-- Aviso de borrador recuperado (lo muestra main.js) -->
+        <div class="form__draft" id="form-draft" hidden>
+          <p>Recuperamos lo que habías escrito.</p>
+          <button type="button" class="form__text-btn" id="form-draft-clear">Empezar de nuevo</button>
+        </div>
+
+        <fieldset class="form__step" data-step="1">
+          <legend>¿Qué querés <em class="serif">ordenar?</em></legend>
+          <p class="form__hint" id="hint-necesidad">Podés marcar más de una.</p>
+          <div class="chips" role="group" aria-labelledby="hint-necesidad" aria-describedby="err-necesidad">
+                <label class="chip"><input type="checkbox" name="necesidad" value="Socios y cuotas"><span>Socios y cuotas</span></label>
+                <label class="chip"><input type="checkbox" name="necesidad" value="Gestión comercial"><span>Gestión comercial</span></label>
+                <label class="chip"><input type="checkbox" name="necesidad" value="Automatizaciones"><span>Automatizaciones</span></label>
+                <label class="chip"><input type="checkbox" name="necesidad" value="Tableros y reportes"><span>Tableros y reportes</span></label>
+                <label class="chip"><input type="checkbox" name="necesidad" value="Chatbot"><span>Chatbot</span></label>
+                <label class="chip"><input type="checkbox" name="necesidad" value="Todavía no sé"><span>Todavía no sé</span></label>
+          </div>
+          <p class="field__error" id="err-necesidad"></p>
+          <div class="field">
+            <label class="lbl" for="f-problema">Cómo lo hacés hoy <span class="opt">(opcional)</span></label>
+            <textarea id="f-problema" name="problema" rows="2" maxlength="2000" placeholder="Ej.: cobramos las cuotas en un cuaderno y lo pasamos a Excel"></textarea>
+          </div>
+          <div class="form__nav form__nav--first">
+            <button type="button" class="btn-brick" data-next>Siguiente →</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="form__step" data-step="2">
+          <legend>¿Cómo te <em class="serif">contactamos?</em></legend>
+          <div class="form__alert" id="form-alert" role="alert" hidden></div>
+          <div class="fields">
+            <div class="field field--wide">
+              <label class="lbl" for="f-nombre">Tu nombre</label>
+              <input id="f-nombre" name="nombre" type="text" autocomplete="name" maxlength="120" aria-describedby="err-nombre">
+              <p class="field__error" id="err-nombre"></p>
+            </div>
+            <div class="field field--wide">
+              <span class="lbl" id="lbl-pref">¿Por dónde preferís?</span>
+              <div class="seg" role="radiogroup" aria-labelledby="lbl-pref">
+                  <label><input type="radio" name="preferencia" value="WhatsApp" checked><span>WhatsApp</span></label>
+                  <label><input type="radio" name="preferencia" value="Mail"><span>Mail</span></label>
+                  <label><input type="radio" name="preferencia" value="Llamada"><span>Llamada</span></label>
+              </div>
+            </div>
+            <div class="field" data-contacto="telefono">
+              <label class="lbl" for="f-telefono" id="lbl-telefono">WhatsApp o teléfono</label>
+              <input id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" placeholder="Ej.: 341 555 1234" aria-describedby="err-telefono">
+              <p class="field__error" id="err-telefono"></p>
+            </div>
+            <div class="field" data-contacto="email">
+              <label class="lbl" for="f-email">Mail <span class="opt" data-nojs>(si preferís mail)</span></label>
+              <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" placeholder="nombre@ejemplo.com" aria-describedby="err-email">
+              <p class="field__error" id="err-email"></p>
+            </div>
+            <div class="field">
+              <label class="lbl" for="f-negocio">Nombre del negocio <span class="opt">(opcional)</span></label>
+              <input id="f-negocio" name="negocio" type="text" autocomplete="organization" maxlength="200">
+            </div>
+          </div>
+          <div class="form__hp" aria-hidden="true">
+            <label for="f-web">No completar este campo</label>
+            <input id="f-web" name="web" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="form__alert" id="form-status" role="alert" hidden>
+            <p><strong>No pudimos enviar el pedido.</strong> <span id="form-status-text">Probá de nuevo en un momento.</span></p>
+            <p>También podés escribirnos por <a href="https://wa.me/5493364006452" target="_blank" rel="noopener">WhatsApp</a> o a <a href="mailto:hola@halcyon.com.ar" data-email>hola@halcyon.com.ar</a>. Lo que escribiste quedó guardado.</p>
+          </div>
+          <div class="form__nav">
+            <button type="button" class="form__text-btn" data-prev>← Volver</button>
+            <button type="submit" class="btn-brick form__submit"><span>Enviar pedido</span></button>
+          </div>
+        </fieldset>
+
+        <div class="form__done" id="form-done" tabindex="-1" hidden>
+          <h2>Recibido. <em class="serif" id="form-done-title">Gracias.</em></h2>
+          <p><span id="form-done-text">Te escribimos por WhatsApp en 1 día hábil</span> para coordinar la charla de 30 minutos. No hace falta que prepares nada.</p>
+          <a class="form__back" href="/">Volver a la web</a>
+        </div>
+      </div>
+
+      <p class="form__note">¿Preferís escribir directo? Mandanos un mail a <a href="mailto:hola@halcyon.com.ar" data-email>hola@halcyon.com.ar</a>. Usamos tus datos solo para responderte y no los compartimos con nadie. Lo que escribís se va guardando, aunque no llegues a enviarlo, para poder retomar tu consulta.</p>
+    </form>
+  </main>
+</body>
+</html>

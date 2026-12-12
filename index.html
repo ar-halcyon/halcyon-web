@@ -6,14 +6,14 @@
   <title>Halcyon Systems | Sistemas de gestión a medida para pymes, clubes e instituciones</title>
   <meta name="description" content="Ventas, cobros, stock y socios conectados en un software de gestión hecho a medida. Para pymes, clubes e instituciones de todo el país. Respuesta en 1 día hábil.">
   <link rel="canonical" href="https://halcyon.com.ar/">
-  <meta name="theme-color" content="#F4EFE4">
+  <meta name="theme-color" content="#FAF8F5">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_AR">
   <meta property="og:site_name" content="Halcyon Systems">
   <meta property="og:url" content="https://halcyon.com.ar/">
-  <meta property="og:title" content="Halcyon Systems | Todo tu negocio, en un solo sistema">
+  <meta property="og:title" content="Halcyon Systems | Ordenamos la gestión de tu negocio">
   <meta property="og:description" content="Ventas, cobros, stock y socios conectados en un software de gestión hecho a medida. Para pymes, clubes e instituciones de todo el país.">
   <meta property="og:image" content="https://halcyon.com.ar/img/og.png">
   <meta property="og:image:width" content="1200">
@@ -26,8 +26,8 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-  <link rel="preload" href="/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/fraunces-latin-opsz-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/nunito-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/newsreader-latin-opsz-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/nunito-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script src="/main.js" defer></script>
@@ -81,32 +81,32 @@
           {
             "@type": "Question",
             "name": "¿Cuánto cuesta un sistema?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Depende del alcance: qué tiene que resolver y cuántas personas lo van a usar. Después de la charla de 30 minutos te enviamos una propuesta por escrito con alcance, plazos y precio, así sabés exactamente qué incluye antes de decidir." }
+            "acceptedAnswer": { "@type": "Answer", "text": "Depende de qué haya que resolver. Te lo pasamos por escrito después de la primera charla." }
           },
           {
             "@type": "Question",
             "name": "¿Cuánto tarda?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Los plazos de cada etapa quedan definidos en la propuesta. Trabajamos por etapas para que empieces a usar lo más importante cuanto antes." }
+            "acceptedAnswer": { "@type": "Answer", "text": "Va por etapas, empezando por lo que más te urge." }
           },
           {
             "@type": "Question",
-            "name": "Ya usamos planillas o un sistema viejo. ¿Sirve igual?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Sí. Partimos de cómo trabajás hoy, planillas incluidas. Te decimos si conviene mejorar lo que tenés o pasar a un sistema nuevo, y si pasás a uno nuevo nos ocupamos de llevar los datos." }
+            "name": "Ya tengo planillas o un sistema viejo.",
+            "acceptedAnswer": { "@type": "Answer", "text": "Partimos de lo que usás hoy y pasamos tus datos." }
           },
           {
             "@type": "Question",
-            "name": "¿Trabajan en todo el país?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Sí. Trabajamos a distancia: las charlas, la capacitación y el soporte son por videollamada, WhatsApp y mail, y el sistema funciona desde cualquier computadora o celular." }
+            "name": "¿Trabajan con todo el país?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Sí, por videollamada, WhatsApp o mail." }
           },
           {
             "@type": "Question",
             "name": "¿Qué pasa después de la entrega?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Seguimos con el mantenimiento mensual: copias de seguridad diarias, actualizaciones de seguridad, corrección de errores y soporte con respuesta en 1 día hábil." }
+            "acceptedAnswer": { "@type": "Answer", "text": "Seguimos con mantenimiento mensual." }
           },
           {
             "@type": "Question",
-            "name": "¿Necesito saber de sistemas para pedir un presupuesto?",
-            "acceptedAnswer": { "@type": "Answer", "text": "No. Contanos con tus palabras qué te hace perder tiempo y nosotros te proponemos la solución. La primera charla es justamente para entender cómo trabaja tu negocio." }
+            "name": "¿Tengo que saber de sistemas?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. Nos contás el problema con tus palabras." }
           }
         ]
       }
@@ -116,163 +116,111 @@
 </head>
 <body>
 
-  <!-- Íconos de interfaz -->
-  <svg class="sprite" aria-hidden="true" focusable="false">
-    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h11"/></symbol>
-    <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-  </svg>
-
   <a class="skip" href="#contenido">Saltar al contenido</a>
 
-  <!-- Encabezado -->
-  <header class="header">
-    <div class="header__strip">
-      <div class="wrap k">
-        <a href="/clientes.html">Soy cliente →</a>
-      </div>
-    </div>
-    <div class="wrap header__bar">
-      <a class="logo" href="#inicio" aria-label="Halcyon Systems, ir al inicio"><b>halcyon</b><span> systems</span><b class="dot">.</b></a>
+  <!-- Primera pantalla: encabezado y portada -->
+  <div class="cover">
+  <header class="header wrap">
+    <div class="header__bar">
+      <a class="logo" href="#inicio" aria-label="Halcyon Systems, ir al inicio"><b>halcyon</b> <span>systems</span><b class="dot">.</b></a>
       <nav class="nav" aria-label="Principal">
         <a href="#servicios">Servicios</a>
         <a href="#chatbot">Chatbot</a>
         <a href="#proceso">Cómo trabajamos</a>
         <a href="#preguntas">Preguntas</a>
-        <a class="btn btn--sm" href="#presupuesto">Pedí tu presupuesto</a>
+        <a class="nav__soft" href="/clientes.html">Soy cliente</a>
+        <a class="nav__cta" href="/presupuesto.html">Pedí tu presupuesto →</a>
       </nav>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" hidden>
-        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
-        <span class="visually-hidden">Abrir menú</span>
+      <button class="menu-toggle lbl" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú" hidden>
+        Menú
+        <svg aria-hidden="true" width="22" height="10" viewBox="0 0 22 10"><path d="M0 1h22M0 9h22"/></svg>
       </button>
     </div>
+    <div class="rule" aria-hidden="true"></div>
   </header>
 
+    <section class="wrap hero" id="inicio" aria-labelledby="hero-titulo">
+      <h1 class="hero__title" id="hero-titulo">Ordenamos <br>la gestión de <br><em class="serif">tu negocio.</em></h1>
+      <div class="hero__foot">
+        <a class="btn" href="/presupuesto.html">Pedí tu presupuesto <span aria-hidden="true">→</span></a>
+        <a class="hero__down" href="#senales"><span class="cue" aria-hidden="true"></span><span class="lbl">Seguí bajando</span></a>
+      </div>
+    </section>
+  </div>
+
   <!-- Menú en celular: índice a pantalla completa -->
-  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menú" hidden>
+  <div class="menu on-ink" id="menu" role="dialog" aria-modal="true" aria-label="Menú" hidden>
     <div class="menu__head">
-      <a class="logo" href="#inicio" aria-label="Halcyon Systems, ir al inicio"><b>halcyon</b><span> systems</span><b class="dot">.</b></a>
-      <button class="menu__close" type="button">
-        <svg class="icon" aria-hidden="true"><use href="#i-cerrar"/></svg>
-        <span class="visually-hidden">Cerrar menú</span>
+      <a class="logo" href="#inicio" aria-label="Halcyon Systems, ir al inicio"><b>halcyon</b> <span>systems</span><b class="dot">.</b></a>
+      <button class="menu__close lbl" type="button" aria-label="Cerrar menú">
+        Cerrar
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M1 1l14 14M15 1L1 15"/></svg>
       </button>
     </div>
-    <p class="k menu__label">Índice</p>
     <nav class="menu__nav" aria-label="Índice">
-      <a href="#servicios"><span class="k">01</span><span class="f">Servicios</span></a>
-      <a href="#chatbot"><span class="k">02</span><span class="f">Chatbot</span></a>
-      <a href="#proceso"><span class="k">03</span><span class="f">Cómo trabajamos</span></a>
-      <a href="#preguntas"><span class="k">04</span><span class="f">Preguntas</span></a>
-      <a href="/clientes.html"><span class="k">05</span><span class="f is-italic">Soy cliente</span></a>
+      <a href="#servicios"><span class="serif" aria-hidden="true">1</span>Servicios</a>
+      <a href="#chatbot"><span class="serif" aria-hidden="true">2</span>Chatbot</a>
+      <a href="#proceso"><span class="serif" aria-hidden="true">3</span>Cómo trabajamos</a>
+      <a href="#preguntas"><span class="serif" aria-hidden="true">4</span>Preguntas</a>
+      <a href="/clientes.html"><span class="serif" aria-hidden="true">5</span>Soy cliente</a>
     </nav>
     <div class="menu__foot">
-      <p class="menu__note">Respuesta en 1 día hábil · Propuesta escrita con alcance, plazos y precio.</p>
-      <a class="btn" href="#presupuesto">Pedí tu presupuesto →</a>
-      <p class="menu__mail"><a href="mailto:hola@halcyon.com.ar" data-email>hola@halcyon.com.ar</a></p>
+      <a class="btn btn--paper" href="/presupuesto.html">Pedí tu presupuesto <span aria-hidden="true">→</span></a>
+      <p><a href="mailto:hola@halcyon.com.ar" data-email>hola@halcyon.com.ar</a></p>
     </div>
   </div>
 
   <main id="contenido">
 
-    <!-- Portada -->
-    <section class="wrap hero" id="inicio" aria-labelledby="hero-titulo">
-      <div>
-        <p class="k k--brick">Para pymes, clubes e instituciones</p>
-        <h1 class="h1" id="hero-titulo">Todo tu negocio, en <em>un solo sistema</em>.</h1>
-        <p class="hero__lead">Ventas, cobros, stock y socios conectados en un software hecho a medida. Dejá de perseguir datos y empezá a usarlos.</p>
-        <div class="hero__actions">
-          <a class="btn" id="hero-cta" href="#presupuesto">Pedí tu presupuesto →</a>
-          <a class="btn btn--ghost" href="#servicios">Ver servicios</a>
-        </div>
-        <p class="cv hero__note" aria-hidden="true">tarda menos de 1 minuto ↑</p>
-        <ul class="k hero__trust">
-          <li>✓ Respuesta en 1 día hábil</li>
-          <li>✓ Propuesta escrita con precio</li>
-          <li>✓ Todo el país, por videollamada</li>
-        </ul>
-      </div>
-      <figure class="fig">
-        <div class="fig__box">
-          <svg viewBox="0 0 480 340" aria-hidden="true" focusable="false">
-            <g class="ic">
-              <rect x="1" y="1" width="478" height="338"/><path d="M1 36h478M110 36v303"/>
-              <circle cx="20" cy="18" r="5"/><circle cx="38" cy="18" r="5"/>
-              <path d="M24 64h62M24 90h52M24 116h66M24 142h46"/>
-              <rect x="132" y="56" width="100" height="62"/><rect x="246" y="56" width="100" height="62"/><rect x="360" y="56" width="100" height="62"/>
-              <path d="M146 76h40M146 100h60M260 76h40M260 100h50M374 76h40M374 100h56"/>
-              <path d="M132 300h328"/>
-              <rect x="150" y="230" width="28" height="70"/><rect x="196" y="200" width="28" height="100"/><rect x="288" y="214" width="28" height="86"/><rect x="334" y="186" width="28" height="114"/><rect x="380" y="226" width="28" height="74"/>
-            </g>
-            <path class="ic ic--soft" d="M132 146h328M132 166h200"/>
-            <rect class="fill-brick" x="242" y="160" width="28" height="140"/>
-            <path class="stroke-brick" d="M24 64h62"/>
-          </svg>
-        </div>
-        <figcaption><b>Fig. 1</b> — Socios, cobros y stock en una misma pantalla, actualizados al momento.</figcaption>
-      </figure>
-    </section>
-
-    <!-- Confían en nosotros -->
-    <section class="proof" aria-labelledby="clientes-titulo">
-      <div class="wrap">
-        <h2 class="k" id="clientes-titulo">Confían en nosotros</h2>
-        <ul class="proof__list">
-          <li>Club de Pescadores de Villa Constitución</li>
-          <li>Sinelin S.R.L.</li>
-          <li>Instituto de Formación V.C.</li>
-          <li>Municipio de Villa Constitución</li>
-          <li>Mistage</li>
-          <li>Sciaca</li>
-          <li>IntegraTaller</li>
-        </ul>
-      </div>
-    </section>
-
     <!-- 01 · Señales -->
-    <section class="wrap section" aria-labelledby="senales-titulo">
-      <div class="sec"><p class="k k--brick">01 · Señales</p><h2 class="h2" id="senales-titulo">¿Te pasa <em>algo de esto</em>?</h2></div>
-      <ol class="signals" data-stagger>
-        <li data-reveal><span class="signals__num" aria-hidden="true">1</span><div><p class="signals__title">Los cobros se anotan a mano.</p><p class="signals__text">Y a fin de mes nadie sabe con certeza quién debe.</p></div></li>
-        <li data-reveal><span class="signals__num" aria-hidden="true">2</span><div><p class="signals__title">El stock nunca coincide.</p><p class="signals__text">Se cuenta, se corrige y se vuelve a contar.</p></div></li>
-        <li data-reveal><span class="signals__num" aria-hidden="true">3</span><div><p class="signals__title">Cada área tiene su planilla.</p><p class="signals__text">Los mismos datos, cargados tres veces.</p></div></li>
-        <li data-reveal><span class="signals__num" aria-hidden="true">4</span><div><p class="signals__title">El sistema viejo no se toca.</p><p class="signals__text">Funciona, pero no se le puede cambiar nada.</p></div></li>
-      </ol>
+    <section class="wrap signals" id="senales" aria-labelledby="senales-titulo">
+      <div class="grid line">
+        <div class="signals__head">
+          <p class="lbl">Nº 01 — Señales</p>
+          <h2 id="senales-titulo">¿Te suena alguna?</h2>
+        </div>
+        <div class="signals__body">
+          <p class="signals__quote serif"><span aria-hidden="true">i.</span> “Todos los meses, las mismas horas perdidas pasando datos de un lado a otro.”</p>
+          <ul class="signals__list">
+            <li><span class="serif" aria-hidden="true">ii.</span><p>Los cobros se anotan a mano y nadie sabe bien quién debe.</p></li>
+            <li><span class="serif" aria-hidden="true">iii.</span><p>El stock nunca coincide con lo que hay en el depósito.</p></li>
+            <li><span class="serif" aria-hidden="true">iv.</span><p>Cada área tiene su planilla y el mismo dato se carga tres veces.</p></li>
+            <li><span class="serif" aria-hidden="true">v.</span><p>El sistema viejo anda, pero nadie lo puede cambiar.</p></li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <!-- 02 · Servicios -->
-    <section class="wrap section" id="servicios" aria-labelledby="servicios-titulo">
-      <div class="sec"><p class="k k--brick">02 · Servicios</p><h2 class="h2" id="servicios-titulo">Un sistema pensado para <em>cómo trabajás</em>.</h2></div>
-      <div class="services">
-        <article class="svc">
-          <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g class="ic"><circle cx="24" cy="22" r="9"/><path d="M8 52c0-9 7-16 16-16s16 7 16 16"/><rect x="40" y="30" width="18" height="22"/><path d="M44 37h10M44 44h7"/></g></svg>
-          <div>
-            <h3>Socios y cuotas</h3>
-            <p>Padrón, cuotas, cobradores y morosos en un solo lugar. Para clubes, mutuales, institutos y asociaciones.</p>
-          </div>
-          <a class="svc__cta" href="#presupuesto" data-intent="Socios y cuotas"><span class="svc__cta-text">Presupuestar socios y cuotas</span><span aria-hidden="true">→</span></a>
+    <section class="wrap services" id="servicios" aria-labelledby="servicios-titulo">
+      <div class="grid line line--thick">
+        <p class="lbl sec__lbl">Nº 02 — Servicios</p>
+        <h2 class="h2 h2--xl sec__title" id="servicios-titulo">Lo que hacemos, <em class="serif">sin vueltas.</em></h2>
+      </div>
+      <div class="rows">
+        <article class="row">
+          <span class="row__num serif" aria-hidden="true">1</span>
+          <h3>Socios y cuotas</h3>
+          <p>El padrón, las cuotas, los cobradores y quién está atrasado, en un solo lugar.</p>
+          <a class="row__go" href="/presupuesto.html?servicio=Socios%20y%20cuotas" aria-label="Presupuestar socios y cuotas">Presupuestar →</a>
         </article>
-        <article class="svc">
-          <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g class="ic"><path d="M8 24l6-12h36l6 12"/><rect x="8" y="24" width="48" height="30"/><path d="M26 54V38h12v16"/></g></svg>
-          <div>
-            <h3>Gestión comercial</h3>
-            <p>Ventas, facturación, stock y clientes conectados, para que cada movimiento se cargue una sola vez.</p>
-          </div>
-          <a class="svc__cta" href="#presupuesto" data-intent="Gestión comercial"><span class="svc__cta-text">Presupuestar gestión comercial</span><span aria-hidden="true">→</span></a>
+        <article class="row">
+          <span class="row__num serif" aria-hidden="true">2</span>
+          <h3>Gestión comercial</h3>
+          <p>Ventas, facturación, stock y clientes conectados. Cada venta se carga una sola vez y el stock se descuenta solo.</p>
+          <a class="row__go" href="/presupuesto.html?servicio=Gesti%C3%B3n%20comercial" aria-label="Presupuestar gestión comercial">Presupuestar →</a>
         </article>
-        <article class="svc">
-          <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g class="ic"><circle cx="32" cy="32" r="10"/><path d="M32 8v8M32 48v8M8 32h8M48 32h8M15 15l6 6M43 43l6 6M15 49l6-6M43 21l6-6"/></g></svg>
-          <div>
-            <h3>Automatizaciones</h3>
-            <p>Avisos, recordatorios y carga de datos que hoy hace una persona, resueltos solos.</p>
-          </div>
-          <a class="svc__cta" href="#presupuesto" data-intent="Automatizaciones"><span class="svc__cta-text">Presupuestar automatizaciones</span><span aria-hidden="true">→</span></a>
+        <article class="row">
+          <span class="row__num serif" aria-hidden="true">3</span>
+          <h3>Automatizaciones</h3>
+          <p>Recordatorios de pago, avisos y carga de datos que hoy hace alguien a mano, funcionando solos.</p>
+          <a class="row__go" href="/presupuesto.html?servicio=Automatizaciones" aria-label="Presupuestar automatizaciones">Presupuestar →</a>
         </article>
-        <article class="svc">
-          <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g class="ic"><path d="M8 56h48"/><rect x="12" y="34" width="9" height="22"/><rect x="27" y="22" width="9" height="34"/><rect x="42" y="10" width="9" height="46"/></g></svg>
-          <div>
-            <h3>Tableros y reportes</h3>
-            <p>Los números importantes del negocio, actualizados y en una sola pantalla.</p>
-          </div>
-          <a class="svc__cta" href="#presupuesto" data-intent="Tableros y reportes"><span class="svc__cta-text">Presupuestar tableros y reportes</span><span aria-hidden="true">→</span></a>
+        <article class="row">
+          <span class="row__num serif" aria-hidden="true">4</span>
+          <h3>Tableros y reportes</h3>
+          <p>Los números que mirás todos los meses, en una pantalla que se actualiza sola.</p>
+          <a class="row__go" href="/presupuesto.html?servicio=Tableros%20y%20reportes" aria-label="Presupuestar tableros y reportes">Presupuestar →</a>
         </article>
       </div>
     </section>
@@ -280,223 +228,81 @@
     <!-- 03 · Chatbot -->
     <section class="on-ink chatbot" id="chatbot" aria-labelledby="chatbot-titulo">
       <div class="wrap">
-        <div>
-          <p class="k k--rose">03 · Chatbot</p>
-          <h2 class="h2" id="chatbot-titulo">Respondé consultas <i>las 24 horas</i>.</h2>
-          <p class="chatbot__lead">Un asistente en WhatsApp o en tu web que consulta los datos de tu sistema y responde al instante. Cuando hace falta, deriva la conversación a una persona de tu equipo.</p>
-          <ul class="ink-list">
-            <li>WhatsApp o web</li>
-            <li>Conectado a tu sistema</li>
-            <li>Deriva a una persona</li>
-          </ul>
+        <p class="lbl chatbot__lbl">Nº 03 — Chatbot</p>
+        <div class="grid chatbot__grid">
+          <p class="chatbot__clock serif" aria-hidden="true">23:47</p>
+          <h2 id="chatbot-titulo">La consulta llega igual. Ahora alguien la contesta.</h2>
+          <ol class="chat" aria-label="Ejemplo de conversación con el asistente">
+            <li><p class="lbl">23:47 · Cliente</p><p class="serif">Hola, ¿mañana abren a la mañana?</p></li>
+            <li class="is-bot"><p class="lbl">23:47 · Asistente</p><p>Hola. Mañana abrimos de 8 a 12:30. ¿Querés que alguien te llame para coordinar?</p></li>
+            <li><p class="lbl">23:48 · Cliente</p><p class="serif">Sí, dale.</p></li>
+            <li class="is-bot"><p class="lbl">23:48 · Asistente</p><p>Listo. Te llaman mañana a primera hora.</p></li>
+          </ol>
+          <a class="chatbot__go" href="/presupuesto.html?servicio=Chatbot">Presupuestar un chatbot →</a>
         </div>
-        <figure class="phone" data-reveal>
-          <div class="phone__screen" aria-hidden="true">
-            <p class="k phone__time">Hoy · 23:47</p>
-            <p class="msg msg--in">¿Hasta qué hora atienden mañana?</p>
-            <p class="msg msg--out">Mañana atendemos de 9 a 20 h. ¿Querés que te contacte alguien del equipo?</p>
-            <p class="msg msg--in">Sí, por favor.</p>
-            <p class="msg msg--out">Listo. Te escriben a primera hora.</p>
-          </div>
-          <figcaption class="visually-hidden">Ejemplo de conversación: a las 23:47 un cliente pregunta hasta qué hora atienden mañana; el asistente responde y le ofrece que lo contacte alguien del equipo.</figcaption>
-        </figure>
       </div>
     </section>
 
     <!-- 04 · Cómo trabajamos -->
     <section class="wrap section" id="proceso" aria-labelledby="proceso-titulo">
-      <div class="sec"><p class="k k--brick">04 · Cómo trabajamos</p><h2 class="h2" id="proceso-titulo">De la primera charla al <em>sistema funcionando</em>.</h2></div>
-      <ol class="steps" data-stagger>
-        <li data-reveal><span class="steps__num" aria-hidden="true">1</span><div><h3>Charla de 30 minutos</h3><p>Por videollamada. Nos contás cómo trabajás hoy y qué querés resolver.</p></div></li>
-        <li data-reveal><span class="steps__num" aria-hidden="true">2</span><div><h3>Propuesta por escrito</h3><p>Con alcance, plazos y precio. Sabés exactamente qué vas a recibir.</p></div></li>
-        <li data-reveal><span class="steps__num" aria-hidden="true">3</span><div><h3>Desarrollo por etapas</h3><p>Vas viendo avances y capacitamos a tu equipo en cada entrega.</p></div></li>
+      <div class="grid line line--thick">
+        <p class="lbl sec__lbl">Nº 04 — Cómo trabajamos</p>
+        <h2 class="h2 sec__title" id="proceso-titulo">De la primera charla al sistema andando.</h2>
+      </div>
+      <ol class="steps">
+        <li><span class="steps__num serif" aria-hidden="true">1.</span><div><h3>Charla de 30 minutos</h3><p>Por videollamada.</p></div></li>
+        <li><span class="steps__num serif" aria-hidden="true">2.</span><div><h3>Propuesta escrita</h3><p>Alcance, plazos y precio.</p></div></li>
+        <li><span class="steps__num serif" aria-hidden="true">3.</span><div><h3>Desarrollo por etapas</h3><p>Con capacitación en cada entrega.</p></div></li>
+        <li><span class="steps__num serif" aria-hidden="true">4.</span><div><h3>Seguimos con vos</h3><p>Soporte en 1 día hábil.</p></div></li>
       </ol>
     </section>
 
-    <!-- Mantenimiento mensual -->
-    <section class="band" id="mantenimiento" aria-labelledby="mantenimiento-titulo">
-      <div class="wrap">
-        <div>
-          <p class="k">Mantenimiento mensual</p>
-          <h2 class="h2" id="mantenimiento-titulo">Después de la entrega, <i>seguimos con vos</i>.</h2>
-        </div>
-        <ul class="band__list">
-          <li>Copias de seguridad diarias</li>
-          <li>Actualizaciones de seguridad</li>
-          <li>Corrección de errores</li>
-          <li>Soporte en 1 día hábil</li>
-        </ul>
-      </div>
-    </section>
-
     <!-- 05 · Quiénes somos -->
-    <section class="wrap section" id="quienes-somos" aria-labelledby="quienes-titulo">
-      <div class="sec"><p class="k k--brick">05 · Quiénes somos</p><h2 class="h2" id="quienes-titulo">Un equipo chico, de <em>trato directo</em>.</h2></div>
-      <div class="about">
-        <blockquote data-reveal><p><span class="q" aria-hidden="true">“</span>Cuando escribís, te responde alguien que conoce tu sistema.<span class="q" aria-hidden="true">”</span></p></blockquote>
-        <p class="about__text" data-reveal>Somos un equipo argentino que trabaja con pocos clientes a la vez. Hablás directamente con quienes diseñan y programan tu sistema, desde la primera charla hasta el mantenimiento. Trabajamos con todo el país, por videollamada.</p>
+    <section class="about" id="quienes-somos" aria-labelledby="quienes-titulo">
+      <div class="wrap">
+        <p class="lbl">Nº 05 — Quiénes somos</p>
+        <blockquote class="serif">“Cuando escribís, te responde alguien que conoce tu sistema.”</blockquote>
+        <div class="grid about__grid">
+          <h2 id="quienes-titulo">Un equipo chico, de trato directo.</h2>
+          <p>Somos un equipo argentino y tomamos pocos clientes a la vez. Hablás directo con quienes diseñan y programan tu sistema, desde la primera charla hasta el mantenimiento.</p>
+        </div>
       </div>
     </section>
 
     <!-- 06 · Preguntas (el mismo texto va como datos estructurados FAQPage en el encabezado) -->
-    <section class="wrap section section--last" id="preguntas" aria-labelledby="preguntas-titulo">
-      <div class="sec"><p class="k k--brick">06 · Preguntas</p><h2 class="h2" id="preguntas-titulo">Preguntas <em>frecuentes</em>.</h2></div>
+    <section class="wrap section" id="preguntas" aria-labelledby="preguntas-titulo">
+      <div class="grid line line--thick">
+        <p class="lbl sec__lbl">Nº 06 — Preguntas</p>
+        <h2 class="h2 sec__title" id="preguntas-titulo">Lo que nos preguntan siempre.</h2>
+      </div>
       <div class="faq">
-        <details open>
-          <summary>¿Cuánto cuesta un sistema?</summary>
-          <p>Depende del alcance: qué tiene que resolver y cuántas personas lo van a usar. Después de la charla de 30 minutos te enviamos una propuesta por escrito con alcance, plazos y precio, así sabés exactamente qué incluye antes de decidir.</p>
-        </details>
-        <details>
-          <summary>¿Cuánto tarda?</summary>
-          <p>Los plazos de cada etapa quedan definidos en la propuesta. Trabajamos por etapas para que empieces a usar lo más importante cuanto antes.</p>
-        </details>
-        <details>
-          <summary>Ya usamos planillas o un sistema viejo. ¿Sirve igual?</summary>
-          <p>Sí. Partimos de cómo trabajás hoy, planillas incluidas. Te decimos si conviene mejorar lo que tenés o pasar a un sistema nuevo, y si pasás a uno nuevo nos ocupamos de llevar los datos.</p>
-        </details>
-        <details>
-          <summary>¿Trabajan en todo el país?</summary>
-          <p>Sí. Trabajamos a distancia: las charlas, la capacitación y el soporte son por videollamada, WhatsApp y mail, y el sistema funciona desde cualquier computadora o celular.</p>
-        </details>
-        <details>
-          <summary>¿Qué pasa después de la entrega?</summary>
-          <p>Seguimos con el mantenimiento mensual: copias de seguridad diarias, actualizaciones de seguridad, corrección de errores y soporte con respuesta en 1 día hábil.</p>
-        </details>
-        <details>
-          <summary>¿Necesito saber de sistemas para pedir un presupuesto?</summary>
-          <p>No. Contanos con tus palabras qué te hace perder tiempo y nosotros te proponemos la solución. La primera charla es justamente para entender cómo trabaja tu negocio.</p>
-        </details>
+        <div><h3>¿Cuánto cuesta un sistema?</h3><p>Depende de qué haya que resolver. Te lo pasamos por escrito después de la primera charla.</p></div>
+        <div><h3>¿Cuánto tarda?</h3><p>Va por etapas, empezando por lo que más te urge.</p></div>
+        <div><h3>Ya tengo planillas o un sistema viejo.</h3><p>Partimos de lo que usás hoy y pasamos tus datos.</p></div>
+        <div><h3>¿Trabajan con todo el país?</h3><p>Sí, por videollamada, WhatsApp o mail.</p></div>
+        <div><h3>¿Qué pasa después de la entrega?</h3><p>Seguimos con mantenimiento mensual.</p></div>
+        <div><h3>¿Tengo que saber de sistemas?</h3><p>No. Nos contás el problema con tus palabras.</p></div>
       </div>
     </section>
 
-    <!-- Pedí tu presupuesto: el cupón, en dos pasos -->
-    <section class="on-ink contact" id="presupuesto" aria-labelledby="contacto-titulo">
-      <div class="wrap">
-        <div>
-          <p class="k k--rose">Pedí tu presupuesto</p>
-          <h2 class="h2" id="contacto-titulo">Contanos qué querés <i>resolver</i>.</h2>
-          <p class="contact__sub">2 pasos · respuesta en 1 día hábil</p>
-          <ul class="ink-list">
-            <li>✓ Respuesta en 1 día hábil</li>
-            <li>✓ Charla de 30 minutos por videollamada</li>
-            <li>✓ Propuesta escrita con alcance, plazos y precio</li>
-          </ul>
-          <p class="contact__mail">¿Preferís escribir? <a class="link" href="mailto:hola@halcyon.com.ar" data-email>hola@halcyon.com.ar</a></p>
-        </div>
-
-        <form class="coupon quote-form" id="quote-form" action="/api/presupuesto" method="post" novalidate aria-labelledby="form-titulo">
-          <h3 class="visually-hidden" id="form-titulo">Cupón para pedir presupuesto</h3>
-          <div class="form__progress" data-step="1">
-            <div class="coupon__head">
-              <p class="k k--brick" aria-hidden="true">✂ Cupón de presupuesto</p>
-              <p class="k k--mute" id="form-step-label">Paso 1 de 2</p>
-            </div>
-            <div class="form__bar" aria-hidden="true"><span></span><span></span></div>
-          </div>
-          <p class="visually-hidden" id="form-live" aria-live="polite"></p>
-
-          <!-- Aviso de borrador recuperado (lo muestra main.js) -->
-          <div class="form__draft" id="form-draft" hidden>
-            <p>Recuperamos lo que habías escrito.</p>
-            <button type="button" class="form__text-btn" id="form-draft-clear">Empezar de nuevo</button>
-          </div>
-
-          <fieldset class="form__step" data-step="1">
-            <legend>¿Qué querés ordenar?</legend>
-            <p class="form__hint" id="hint-necesidad">Podés elegir más de una opción.</p>
-            <div class="chips" role="group" aria-labelledby="hint-necesidad" aria-describedby="err-necesidad">
-              <label class="chip"><input type="checkbox" name="necesidad" value="Socios y cuotas"><span>Socios y cuotas</span></label>
-              <label class="chip"><input type="checkbox" name="necesidad" value="Gestión comercial"><span>Gestión comercial</span></label>
-              <label class="chip"><input type="checkbox" name="necesidad" value="Automatizaciones"><span>Automatizaciones</span></label>
-              <label class="chip"><input type="checkbox" name="necesidad" value="Tableros y reportes"><span>Tableros y reportes</span></label>
-              <label class="chip"><input type="checkbox" name="necesidad" value="Chatbot"><span>Chatbot</span></label>
-              <label class="chip"><input type="checkbox" name="necesidad" value="Todavía no sé"><span>Todavía no sé</span></label>
-            </div>
-            <p class="field__error" id="err-necesidad"></p>
-            <div class="field">
-              <label for="f-problema">Contanos un poco más <span class="opt">(opcional)</span></label>
-              <textarea id="f-problema" name="problema" rows="3" maxlength="2000" placeholder="Ej.: hoy cobramos las cuotas con un cuaderno y…"></textarea>
-            </div>
-            <div class="form__nav form__nav--first">
-              <button type="button" class="btn" data-next>Siguiente →</button>
-              <p class="cv" aria-hidden="true">tarda menos de 1 minuto</p>
-            </div>
-          </fieldset>
-
-          <fieldset class="form__step" data-step="2">
-            <legend>¿Cómo te contactamos?</legend>
-            <div class="form__alert" id="form-alert" role="alert" hidden></div>
-            <div class="field">
-              <label for="f-nombre">Tu nombre</label>
-              <input id="f-nombre" name="nombre" type="text" autocomplete="name" maxlength="120" aria-describedby="err-nombre">
-              <p class="field__error" id="err-nombre"></p>
-            </div>
-            <div class="field">
-              <span class="field__label" id="lbl-pref">Preferís que te contactemos por</span>
-              <div class="seg" role="radiogroup" aria-labelledby="lbl-pref">
-                <label><input type="radio" name="preferencia" value="WhatsApp" checked><span>WhatsApp</span></label>
-                <label><input type="radio" name="preferencia" value="Mail"><span>Mail</span></label>
-                <label><input type="radio" name="preferencia" value="Llamada"><span>Llamada</span></label>
-              </div>
-            </div>
-            <div class="field" data-contacto="telefono">
-              <label for="f-telefono" id="lbl-telefono">Tu número de WhatsApp o teléfono</label>
-              <input id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" placeholder="Ej.: 341 555 1234" aria-describedby="err-telefono">
-              <p class="field__error" id="err-telefono"></p>
-            </div>
-            <div class="field" data-contacto="email">
-              <label for="f-email">Tu mail <span class="opt" data-nojs>(si preferís mail)</span></label>
-              <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" placeholder="nombre@ejemplo.com" aria-describedby="err-email">
-              <p class="field__error" id="err-email"></p>
-            </div>
-            <div class="field">
-              <label for="f-negocio">Tu negocio o institución <span class="opt">(opcional)</span></label>
-              <input id="f-negocio" name="negocio" type="text" autocomplete="organization" maxlength="200" placeholder="Ej.: Club Atlético…">
-            </div>
-            <div class="form__hp" aria-hidden="true">
-              <label for="f-web">No completar este campo</label>
-              <input id="f-web" name="web" type="text" tabindex="-1" autocomplete="off">
-            </div>
-            <p class="form__legal">Usamos tus datos solo para responderte y no los compartimos con nadie. Lo que escribís se va guardando, aunque no llegues a enviarlo, para poder retomar tu consulta.</p>
-            <div class="form__error" id="form-status" role="alert" hidden>
-              <p><strong>No pudimos enviar el pedido.</strong> <span id="form-status-text">Probá de nuevo en un momento.</span></p>
-              <p>También podés escribirnos por <a class="link" href="https://wa.me/5493364006452" target="_blank" rel="noopener">WhatsApp</a> o a <a class="link" href="mailto:hola@halcyon.com.ar" data-email>hola@halcyon.com.ar</a>. Lo que escribiste quedó guardado.</p>
-            </div>
-            <div class="form__nav">
-              <button type="button" class="form__text-btn" data-prev>← Volver</button>
-              <button type="submit" class="btn form__submit"><span>Enviar pedido ✓</span></button>
-            </div>
-          </fieldset>
-
-          <div class="form__done" id="form-done" tabindex="-1" hidden>
-            <p class="k">✓ Pedido recibido</p>
-            <h3><span id="form-done-title">Gracias.</span> <em>Te respondemos en 1 día hábil.</em></h3>
-            <ol>
-              <li><b>1</b>Revisamos lo que nos contaste</li>
-              <li><b>2</b><span id="form-done-text">Te escribimos por WhatsApp en 1 día hábil</span></li>
-              <li><b>3</b>Coordinamos la charla de 30 minutos</li>
-            </ol>
-            <p class="form__tip">Mientras tanto, pensá qué tarea te lleva más tiempo hoy. Es un buen punto de partida para la charla.</p>
-          </div>
-        </form>
+    <!-- Cierre -->
+    <section class="wrap closing" aria-labelledby="cierre-titulo">
+      <div class="closing__box">
+        <h2 id="cierre-titulo">Empecemos por <em class="serif">una charla.</em></h2>
+        <a class="btn" href="/presupuesto.html">Pedí tu presupuesto <span aria-hidden="true">→</span></a>
       </div>
     </section>
 
   </main>
 
-  <!-- Pie -->
   <footer class="wrap footer">
-    <p class="footer__brand"><b>halcyon</b> systems<b class="dot">.</b> · Software de gestión a medida · Todo el país</p>
-    <p class="footer__links">
+    <p class="footer__logo"><b>halcyon</b><b class="dot">.</b><br><span>systems</span></p>
+    <p class="footer__claim">Software de gestión a medida · Todo el país</p>
+    <div class="footer__links">
       <a href="mailto:hola@halcyon.com.ar" data-email>hola@halcyon.com.ar</a>
       <a href="/clientes.html">Soy cliente</a>
-      <span class="footer__copy">© 2026 Halcyon Systems</span>
-    </p>
+      <span>© 2026 Halcyon Systems</span>
+    </div>
   </footer>
-
-  <!-- Botón fijo en celular -->
-  <div class="sticky-cta" id="sticky-cta" aria-hidden="true">
-    <a class="btn" href="#presupuesto" tabindex="-1">Pedí tu presupuesto →</a>
-  </div>
 </body>
 </html>

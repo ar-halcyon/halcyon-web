@@ -1,6 +1,6 @@
 /* Halcyon Systems — JavaScript mínimo de la web */
 
-/* Mail de contacto que se muestra en la página (Clientes, Contacto y pie).
+/* Mail de contacto que se muestra en las páginas.
    Cambiándolo acá se actualizan todos los enlaces. En el HTML queda escrito
    hola@halcyon.com.ar para quien navega sin JavaScript: si lo cambiás, cambialo también ahí. */
 const EMAIL = "hola@halcyon.com.ar";
@@ -16,8 +16,8 @@ const PORTAL_URL = "";
    "Manage site" > el valor de "token" del fragmento JavaScript). Vacío = no se mide nada. */
 const CF_ANALYTICS_TOKEN = "";
 
-/* Envío del formulario de presupuesto: lo recibe la función de Cloudflare Pages
-   en functions/api/presupuesto.js, que manda el mail con Resend. */
+/* Envío del formulario de presupuesto: lo recibe server/index.mjs,
+   que lo guarda en la base y manda el mail con Resend. */
 const FORM_ENDPOINT = "/api/presupuesto";
 /* Lo que la persona va escribiendo se guarda también en el servidor, aunque no envíe */
 const DRAFT_ENDPOINT = "/api/borrador";
@@ -52,8 +52,24 @@ const DRAFT_ENDPOINT = "/api/borrador";
     a.textContent = EMAIL;
   });
 
-  /* 3. Botón de la portada (lo usa el botón fijo en celular, más abajo) */
-  var heroCta = document.getElementById("hero-cta");
+  /* 3. El formulario vive en /presupuesto.html */
+  var QUOTE_URL = "/presupuesto.html";
+  var form = document.getElementById("quote-form");
+  if (!form) {
+    /* Enlaces viejos a /#presupuesto que ya circulan */
+    if (location.hash === "#presupuesto") { location.replace(QUOTE_URL + location.search); return; }
+    /* Si la visita llegó con utm_… (una campaña), se conserva al pasar al formulario:
+       la dirección de la página se guarda con el pedido */
+    var utm = [];
+    new URLSearchParams(location.search).forEach(function (v, k) { if (k.indexOf("utm_") === 0) utm.push([k, v]); });
+    if (utm.length) {
+      document.querySelectorAll('a[href^="' + QUOTE_URL + '"]').forEach(function (a) {
+        var u = new URL(a.href);
+        utm.forEach(function (p) { u.searchParams.set(p[0], p[1]); });
+        a.href = u.pathname + u.search;
+      });
+    }
+  }
 
   /* 4. Menú en celular: índice a pantalla completa */
   var toggle = document.querySelector(".menu-toggle");
@@ -95,14 +111,14 @@ const DRAFT_ENDPOINT = "/api/borrador";
   /* Botones de mail del portal */
   document.querySelectorAll("[data-email-btn]").forEach(function (a) { a.href = "mailto:" + EMAIL; });
 
-  /* 7. Formulario de presupuesto: dos pasos, borrador guardado en este navegador
+  /* 5. Formulario de presupuesto: dos pasos, borrador guardado en este navegador
      y envío automático a FORM_ENDPOINT (sin abrir el programa de correo) */
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var form = document.getElementById("quote-form");
   if (form) {
     var steps = Array.prototype.slice.call(form.querySelectorAll(".form__step"));
     var progress = form.querySelector(".form__progress");
     var stepLabel = document.getElementById("form-step-label");
+    var stepNum = document.getElementById("form-step-num");
     var live = document.getElementById("form-live");
     var statusBox = document.getElementById("form-status");
     var statusText = document.getElementById("form-status-text");
@@ -162,6 +178,7 @@ const DRAFT_ENDPOINT = "/api/borrador";
       steps.forEach(function (s, n) { s.hidden = n !== i; });
       current = i;
       progress.setAttribute("data-step", String(i + 1));
+      stepNum.textContent = String(i + 1);
       stepLabel.textContent = "Paso " + (i + 1) + " de " + steps.length;
       if (moveFocus) {
         live.textContent = stepLabel.textContent + ". " + steps[i].querySelector("legend").textContent;
@@ -174,7 +191,7 @@ const DRAFT_ENDPOINT = "/api/borrador";
     var validate = function (i) {
       var ok;
       if (i === 0) {
-        ok = setError("necesidad", form.querySelector('[name="necesidad"]:checked') ? "" : "Elegí al menos una opción.");
+        ok = setError("necesidad", form.querySelector('[name="necesidad"]:checked') ? "" : "Marcá al menos una opción.");
       } else {
         var a = setError("nombre", form.elements.nombre.value.trim() ? "" : "Escribí tu nombre.");
         var b = preferencia() === "Mail"
@@ -311,7 +328,7 @@ const DRAFT_ENDPOINT = "/api/borrador";
       sending = on;
       submitBtn.disabled = on;
       submitBtn.classList.toggle("is-loading", on);
-      submitLabel.textContent = on ? "Enviando…" : "Enviar pedido ✓";
+      submitLabel.textContent = on ? "Enviando…" : "Enviar pedido";
       if (on) form.setAttribute("aria-busy", "true");
       else form.removeAttribute("aria-busy");
     };
@@ -320,7 +337,6 @@ const DRAFT_ENDPOINT = "/api/borrador";
       sent = true;
       storage.clear();
       steps.forEach(function (s) { s.hidden = true; });
-      progress.hidden = true;
       draftBox.hidden = true;
       var how = data.preferencia === "Mail" ? "Te escribimos por mail" : data.preferencia === "Llamada" ? "Te llamamos" : "Te escribimos por WhatsApp";
       document.getElementById("form-done-text").textContent = how + " en 1 día hábil";
@@ -374,59 +390,13 @@ const DRAFT_ENDPOINT = "/api/borrador";
       }).then(function () { clearTimeout(timer); });
     });
 
-    /* Los enlaces "Presupuestar…" de cada servicio dejan marcada esa opción en el paso 1 */
-    document.addEventListener("click", function (e) {
-      var link = e.target.closest("[data-intent]");
-      if (!link || sent) return;
-      var box = form.querySelector('[name="necesidad"][value="' + link.getAttribute("data-intent") + '"]');
-      if (box) { box.checked = true; setError("necesidad", ""); saveDraft(); }
-    });
-
     if (restoreDraft()) draftBox.hidden = false;
+    /* Los enlaces "Presupuestar" de cada servicio llegan con ?servicio=… y dejan marcada esa opción */
+    var servicio = new URLSearchParams(location.search).get("servicio");
+    form.querySelectorAll('[name="necesidad"]').forEach(function (box) {
+      if (box.value === servicio) box.checked = true;
+    });
     syncContact();
     showStep(0, false);
   }
-
-  /* 8. Botón fijo "Pedí tu presupuesto" en celular: se ve siempre salvo mientras está
-     a la vista el formulario (en celular el botón de la portada no se muestra) */
-  var sticky = document.getElementById("sticky-cta");
-  var quoteSection = document.getElementById("presupuesto");
-  if (sticky && heroCta && quoteSection && "IntersectionObserver" in window) {
-    var stickyLink = sticky.querySelector("a");
-    var heroOn = true;
-    var quoteOn = false;
-    var updateSticky = function () {
-      var visible = !heroOn && !quoteOn;
-      sticky.classList.toggle("is-visible", visible);
-      sticky.setAttribute("aria-hidden", String(!visible));
-      stickyLink.tabIndex = visible ? 0 : -1;
-    };
-    new IntersectionObserver(function (en) { heroOn = en[0].isIntersecting; updateSticky(); }).observe(heroCta);
-    new IntersectionObserver(function (en) { quoteOn = en[0].isIntersecting; updateSticky(); }).observe(quoteSection);
-  }
-
-  /* 9. Aparición suave al hacer scroll.
-     Solo se ocultan los elementos que todavía no están en pantalla, así nunca parpadea
-     lo que ya se ve. Sin efecto si el sistema pide reducir el movimiento. */
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!reduce && "IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-in");
-          io.unobserve(entry.target);
-        }
-      });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.1 });
-
-    var vh = window.innerHeight;
-    document.querySelectorAll("[data-reveal]").forEach(function (el) {
-      if (el.getBoundingClientRect().top < vh) return;
-      var group = el.parentElement && el.parentElement.hasAttribute("data-stagger") ? el.parentElement : null;
-      if (group) el.style.setProperty("--i", Array.prototype.indexOf.call(group.children, el));
-      el.classList.add("reveal");
-      io.observe(el);
-    });
-  }
 })();
-
