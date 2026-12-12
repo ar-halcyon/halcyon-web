@@ -58,18 +58,45 @@ jobs:
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
 
+  # A veces una máquina de GitHub no llega al VPS (la red no responde) y esa misma máquina no llega nunca.
+  # Por eso, si en 1 minuto no hay conexión, el deploy se intenta desde otra, hasta 3 en total.
+  # Solo se reintenta la conexión: si el deploy empezó y falló, el run queda en rojo y no se repite.
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    steps:
+    outputs: &salida
+      conecto: ${{ steps.publicar.outputs.conecto }}
+    steps: &publicar
       - name: Publicar en el VPS
+        id: publicar
         env:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           HOST: ${{ secrets.DEPLOY_HOST }}
         run: |
+          if ! timeout 60 bash -c 'until (exec 3<>"/dev/tcp/$HOST/22") 2>/dev/null; do sleep 3; done'; then
+            echo "conecto=no" >> "$GITHUB_OUTPUT"
+            if [ "$ULTIMO" = "si" ]; then echo "::error::Ninguna de las 3 máquinas llegó al VPS."; exit 1; fi
+            echo "::warning::Esta máquina no llega al VPS: se intenta desde otra."
+            exit 0
+          fi
+          echo "conecto=si" >> "$GITHUB_OUTPUT"
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          # Si la red entre GitHub y el VPS se corta, insiste hasta 5 minutos. Reintenta solo la conexión, nunca un deploy ya empezado.
-          ssh -i ~/.ssh/deploy -o ConnectTimeout=20 -o ConnectionAttempts=15 "deploy@$HOST" "deploy $APP $GITHUB_SHA"
+          ssh -i ~/.ssh/deploy -o ConnectTimeout=20 -o ConnectionAttempts=3 "deploy@$HOST" "deploy $APP $GITHUB_SHA"
+
+  deploy-2:
+    needs: deploy
+    if: needs.deploy.outputs.conecto == 'no'
+    runs-on: ubuntu-latest
+    outputs: *salida
+    steps: *publicar
+
+  deploy-3:
+    needs: deploy-2
+    if: needs.deploy-2.outputs.conecto == 'no'
+    runs-on: ubuntu-latest
+    env:
+      ULTIMO: si
+    steps: *publicar
