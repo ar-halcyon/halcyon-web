@@ -166,58 +166,164 @@
 
   <main id="contenido">
 
-    <!-- Portada: el rubro elegido cambia la palabra del título, el texto y la pantalla (main.js, punto 5) -->
-    <section class="wrap hero rubro" aria-labelledby="hero-titulo">
-      <h1 class="hero__title rubro__title" id="hero-titulo"><span class="ln"><span>Hacemos el sistema</span></span> <span class="ln"><span>que necesita tu <em class="serif" id="rubro-palabra">comercio.</em></span></span></h1>
-      <div class="rubro__pick" role="group" aria-labelledby="rubro-lbl">
-        <p class="rubro__lbl" id="rubro-lbl">Elegí tu rubro</p>
-        <div class="rubro__btns">
-          <button type="button" data-rubro="comercio" data-palabra="comercio." aria-pressed="true">Comercio</button>
-          <button type="button" data-rubro="taller" data-palabra="taller." aria-pressed="false">Taller</button>
-          <button type="button" data-rubro="club" data-palabra="club." aria-pressed="false">Club</button>
-          <button type="button" data-rubro="otro" data-palabra="negocio." aria-pressed="false">Otro rubro</button>
+    <!-- Portada: cada rubro abre su sección, que está más abajo (main.js, punto 5). Sin JavaScript también abre, con :target -->
+    <section class="wrap alta" id="rubros" aria-labelledby="hero-titulo">
+      <h1 class="hero__title alta__title" id="hero-titulo"><span class="ln"><span>Hacemos el sistema</span></span> <span class="ln"><span>que necesita tu <em class="serif" id="rubro-palabra">negocio.</em></span></span></h1>
+      <p class="hero__lead alta__lead">Software de gestión a medida para pymes y comercios. Se arma según cómo trabajás, y hablás directo con quienes lo programan.</p>
+      <div class="puertas">
+        <p class="puertas__lbl" id="puertas-lbl">Elegí tu rubro y mirá en qué te ayudamos</p>
+        <ul aria-labelledby="puertas-lbl">
+          <li><a href="#para-comercio" data-palabra="comercio."><b>Comercio</b><span>Ventas, stock y facturas</span><i class="puertas__arw" aria-hidden="true">↓</i></a></li>
+          <li><a href="#para-taller" data-palabra="taller."><b>Taller</b><span>Turnos, órdenes y patentes</span><i class="puertas__arw" aria-hidden="true">↓</i></a></li>
+          <li><a href="#para-club" data-palabra="club."><b>Club</b><span>Socios, cuotas y cobradores</span><i class="puertas__arw" aria-hidden="true">↓</i></a></li>
+          <li><a href="#para-otro" data-palabra="negocio."><b>Otro rubro</b><span>Partimos de cómo trabajás</span><i class="puertas__arw" aria-hidden="true">↓</i></a></li>
+        </ul>
+      </div>
+      <div class="alta__go">
+        <a class="btn" href="/presupuesto.html">Pedí tu presupuesto <span class="arw" aria-hidden="true">→</span></a>
+        <a class="more" href="https://wa.me/5493364006452?text=Hola%2C%20vi%20la%20web%20de%20Halcyon%20y%20quiero%20hacer%20una%20consulta." target="_blank" rel="noopener">Escribinos por WhatsApp <span class="arw" aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <!-- Un rubro por sección: se ve solo el elegido -->
+    <section class="band band--sand ayuda" id="para-comercio" aria-labelledby="para-comercio-titulo">
+      <div class="wrap">
+        <div class="ayuda__top">
+          <h2 class="h2 h2--xl" id="para-comercio-titulo" tabindex="-1">En qué ayudamos <span>a <em class="serif">un comercio.</em></span></h2>
+          <a class="more" href="#rubros">Cambiar de rubro <span aria-hidden="true">↑</span></a>
+        </div>
+        <ul class="ayuda__lista">
+          <li><h3>Presupuestar en el momento</h3><p>Armás el presupuesto con tus precios y lo mandás por WhatsApp o mail.</p></li>
+          <li><h3>Cargar una sola vez</h3><p>El presupuesto aprobado pasa a orden de trabajo, remito y factura con los mismos datos.</p></li>
+          <li><h3>Saber qué reponer</h3><p>El stock se descuenta solo y ves qué está por faltar antes de quedarte sin nada.</p></li>
+          <li><h3>Ver cuánto ganás</h3><p>El costo y la ganancia de cada venta, a la vista solo de quien vos decidas.</p></li>
+        </ul>
+        <div class="ayuda__caso">
+          <figure class="shot">
+            <picture>
+              <source media="(max-width: 599.98px)" srcset="/img/sistemas/sinelin-presupuesto-celular.webp" width="720" height="1043">
+              <img src="/img/sistemas/sinelin-presupuesto-800.webp" srcset="/img/sistemas/sinelin-presupuesto-800.webp 800w, /img/sistemas/sinelin-presupuesto-1400.webp 1400w" sizes="(min-width: 900px) 56vw, 92vw" width="1400" height="1152" alt="Pantalla de un presupuesto: cliente, ítems, total con IVA y botones para mandarlo por WhatsApp o mail." loading="lazy" decoding="async">
+            </picture>
+            <figcaption>Pantalla real, con datos inventados.</figcaption>
+          </figure>
+          <div class="ayuda__texto">
+            <p class="lbl">Un caso real · Mangueras hidráulicas</p>
+            <h3>Sinelin S.R.L.</h3>
+            <p>Atienden mostrador, arman mangueras y hacen reparaciones. Necesitaban encontrar un producto en segundos y dejar de cargar dos veces lo mismo.</p>
+            <p>Hoy tienen presupuestos, órdenes, stock, facturas y cobros en un solo sistema, en prueba con su equipo antes del uso diario.</p>
+            <a class="more" href="/casos.html#sinelin">Ver el caso completo <span class="arw" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="ayuda__go">
+          <a class="btn" href="/presupuesto.html?servicio=Gesti%C3%B3n%20comercial">Pedí tu presupuesto <span class="arw" aria-hidden="true">→</span></a>
+          <a class="more" href="https://wa.me/5493364006452?text=Hola%2C%20vi%20la%20web%20de%20Halcyon.%20Tengo%20un%20comercio%20y%20quiero%20hacer%20una%20consulta." target="_blank" rel="noopener">Escribinos por WhatsApp <span class="arw" aria-hidden="true">→</span></a>
         </div>
       </div>
-      <div class="rubro__row">
-        <div class="rubro__leads" aria-live="polite">
-          <p class="hero__lead" data-ver="comercio">Presupuestos, stock, facturas y cobros conectados. Cada venta se carga una sola vez y ves cuánto ganás en cada una.</p>
-          <p class="hero__lead" data-ver="taller" hidden>Turnos, órdenes de trabajo e historial por patente. Sabés en qué está cada auto y cuánto falta cobrar.</p>
-          <p class="hero__lead" data-ver="club" hidden>Padrón, cuotas, cobradores y balance en el mismo lugar. La comisión ve cuánto entró y quién debe.</p>
-          <p class="hero__lead" data-ver="otro" hidden>Distribuidora, fábrica, estudio o servicio técnico: partimos de cómo trabajás hoy y armamos el sistema alrededor de eso.</p>
+    </section>
+
+    <section class="band band--sand ayuda" id="para-taller" aria-labelledby="para-taller-titulo">
+      <div class="wrap">
+        <div class="ayuda__top">
+          <h2 class="h2 h2--xl" id="para-taller-titulo" tabindex="-1">En qué ayudamos <span>a <em class="serif">un taller.</em></span></h2>
+          <a class="more" href="#rubros">Cambiar de rubro <span aria-hidden="true">↑</span></a>
         </div>
-        <div class="rubro__go">
-          <a class="btn" href="/presupuesto.html">Pedí tu presupuesto <span class="arw" aria-hidden="true">→</span></a>
-          <a class="more" href="https://wa.me/5493364006452?text=Hola%2C%20vi%20la%20web%20de%20Halcyon%20y%20quiero%20hacer%20una%20consulta." target="_blank" rel="noopener">Escribinos por WhatsApp <span class="arw" aria-hidden="true">→</span></a>
+        <ul class="ayuda__lista">
+          <li><h3>Saber en qué está cada auto</h3><p>Cada orden muestra su etapa: por ingresar, en el taller o listo para retirar.</p></li>
+          <li><h3>Encontrar el historial</h3><p>Buscás la patente y ves qué se le hizo a ese auto y cuándo.</p></li>
+          <li><h3>Presupuestar por WhatsApp</h3><p>Armás el presupuesto en la orden y el cliente lo recibe en el teléfono.</p></li>
+          <li><h3>Cobrar lo que falta</h3><p>Ves qué órdenes tienen saldo, en una sucursal o en todas juntas.</p></li>
+        </ul>
+        <div class="ayuda__caso">
+          <figure class="shot">
+            <picture>
+              <source media="(max-width: 599.98px)" srcset="/img/sistemas/integrataller-tablero-celular.webp" width="640" height="640">
+              <img src="/img/sistemas/integrataller-tablero-800.webp" srcset="/img/sistemas/integrataller-tablero-800.webp 800w, /img/sistemas/integrataller-tablero-1200.webp 1200w" sizes="(min-width: 900px) 56vw, 92vw" width="1200" height="880" alt="Tablero de un taller: autos por ingresar, en el taller, listos para retirar y lo que falta cobrar, por sucursal." loading="lazy" decoding="async">
+            </picture>
+            <figcaption>Pantalla real, con datos inventados.</figcaption>
+          </figure>
+          <div class="ayuda__texto">
+            <p class="lbl">Producto propio · Talleres mecánicos</p>
+            <h3>IntegraTaller</h3>
+            <p>Lo hicimos para talleres mecánicos y de estética vehicular que querían saber en qué está cada auto sin preguntarle a nadie.</p>
+            <p>Junta turnos, órdenes, repuestos, caja y cuenta corriente. El dueño ve todas las sucursales en una pantalla.</p>
+            <a class="more" href="/casos.html#integrataller">Ver el caso completo <span class="arw" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="ayuda__go">
+          <a class="btn" href="/presupuesto.html?servicio=Gesti%C3%B3n%20comercial">Pedí tu presupuesto <span class="arw" aria-hidden="true">→</span></a>
+          <a class="more" href="https://wa.me/5493364006452?text=Hola%2C%20vi%20la%20web%20de%20Halcyon.%20Tengo%20un%20taller%20y%20quiero%20hacer%20una%20consulta." target="_blank" rel="noopener">Escribinos por WhatsApp <span class="arw" aria-hidden="true">→</span></a>
         </div>
       </div>
-      <figure class="shot rubro__shot" data-ver="comercio">
-        <picture>
-          <source media="(max-width: 599.98px)" srcset="/img/sistemas/sinelin-presupuesto-celular.webp" width="720" height="1043">
-          <img src="/img/sistemas/sinelin-presupuesto-800.webp" srcset="/img/sistemas/sinelin-presupuesto-800.webp 800w, /img/sistemas/sinelin-presupuesto-1400.webp 1400w" sizes="(min-width: 1320px) 1208px, 92vw" width="1400" height="1152" alt="Pantalla de un presupuesto: cliente, ítems, total con IVA y botones para mandarlo por WhatsApp o mail." fetchpriority="high" decoding="async">
-        </picture>
-        <figcaption>El sistema que hicimos para Sinelin S.R.L. Datos inventados. <a href="/casos.html#sinelin">Ver el caso</a></figcaption>
-      </figure>
-      <figure class="shot rubro__shot" data-ver="taller" hidden>
-        <picture>
-          <source media="(max-width: 599.98px)" srcset="/img/sistemas/integrataller-tablero-celular.webp" width="640" height="640">
-          <img src="/img/sistemas/integrataller-tablero-800.webp" srcset="/img/sistemas/integrataller-tablero-800.webp 800w, /img/sistemas/integrataller-tablero-1200.webp 1200w" sizes="(min-width: 1320px) 1208px, 92vw" width="1200" height="880" alt="Tablero de un taller: autos por ingresar, en el taller, listos para retirar y lo que falta cobrar, por sucursal." loading="lazy" decoding="async">
-        </picture>
-        <figcaption>IntegraTaller, nuestro sistema para talleres. Datos inventados. <a href="/casos.html#integrataller">Ver el caso</a></figcaption>
-      </figure>
-      <figure class="shot rubro__shot" data-ver="club" hidden>
-        <picture>
-          <source media="(max-width: 599.98px)" srcset="/img/sistemas/club-tablero-celular.webp" width="600" height="600">
-          <img src="/img/sistemas/club-tablero-800.webp" srcset="/img/sistemas/club-tablero-800.webp 800w, /img/sistemas/club-tablero-1400.webp 1400w" sizes="(min-width: 1320px) 1208px, 92vw" width="1400" height="921" alt="Tablero de un club: ingresos del mes, total adeudado, socios nuevos y evolución de los ingresos." loading="lazy" decoding="async">
-        </picture>
-        <figcaption>El sistema que hicimos para el Club de Pescadores. Datos inventados. <a href="/casos.html#club-de-pescadores">Ver el caso</a></figcaption>
-      </figure>
-      <figure class="shot rubro__shot" data-ver="otro" hidden>
-        <picture>
-          <source media="(max-width: 599.98px)" srcset="/img/sistemas/sinelin-ordenes-celular.webp" width="640" height="640">
-          <img src="/img/sistemas/sinelin-ordenes-800.webp" srcset="/img/sistemas/sinelin-ordenes-800.webp 800w, /img/sistemas/sinelin-ordenes-1400.webp 1400w" sizes="(min-width: 1320px) 1208px, 92vw" width="1400" height="739" alt="Lista de órdenes de trabajo con cliente, estado y fecha comprometida." loading="lazy" decoding="async">
-        </picture>
-        <figcaption>Las órdenes de trabajo en el sistema de Sinelin S.R.L. Datos inventados. <a href="/casos.html#sinelin">Ver el caso</a></figcaption>
-      </figure>
+    </section>
+
+    <section class="band band--sand ayuda" id="para-club" aria-labelledby="para-club-titulo">
+      <div class="wrap">
+        <div class="ayuda__top">
+          <h2 class="h2 h2--xl" id="para-club-titulo" tabindex="-1">En qué ayudamos <span>a <em class="serif">un club.</em></span></h2>
+          <a class="more" href="#rubros">Cambiar de rubro <span aria-hidden="true">↑</span></a>
+        </div>
+        <ul class="ayuda__lista">
+          <li><h3>Tener el padrón al día</h3><p>Socios, grupos familiares y categorías en un solo lugar.</p></li>
+          <li><h3>Generar las cuotas</h3><p>Se generan solas todos los meses y ves quién debe y desde cuándo.</p></li>
+          <li><h3>Ordenar a los cobradores</h3><p>Qué socios tiene cada uno, qué cobró y qué comisión le corresponde.</p></li>
+          <li><h3>Rendir cuentas</h3><p>El balance del mes por medio de pago, listo para exportar a Excel.</p></li>
+        </ul>
+        <div class="ayuda__caso">
+          <figure class="shot">
+            <picture>
+              <source media="(max-width: 599.98px)" srcset="/img/sistemas/club-tablero-celular.webp" width="600" height="600">
+              <img src="/img/sistemas/club-tablero-800.webp" srcset="/img/sistemas/club-tablero-800.webp 800w, /img/sistemas/club-tablero-1400.webp 1400w" sizes="(min-width: 900px) 56vw, 92vw" width="1400" height="921" alt="Tablero de un club: ingresos del mes, total adeudado, socios nuevos y evolución de los ingresos." loading="lazy" decoding="async">
+            </picture>
+            <figcaption>Pantalla real, con datos inventados.</figcaption>
+          </figure>
+          <div class="ayuda__texto">
+            <p class="lbl">Un caso real · Villa Constitución</p>
+            <h3>Club de Pescadores</h3>
+            <p>Un club con socios, grupos familiares, embarcaciones y cobradores que pasan por las casas.</p>
+            <p>El sistema genera las cuotas, registra los pagos y calcula la comisión de cada cobrador. La comisión directiva ve cuánto entró y quién debe.</p>
+            <a class="more" href="/casos.html#club-de-pescadores">Ver el caso completo <span class="arw" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="ayuda__go">
+          <a class="btn" href="/presupuesto.html?servicio=Socios%20y%20cuotas">Pedí tu presupuesto <span class="arw" aria-hidden="true">→</span></a>
+          <a class="more" href="https://wa.me/5493364006452?text=Hola%2C%20vi%20la%20web%20de%20Halcyon.%20Es%20para%20un%20club%20y%20quiero%20hacer%20una%20consulta." target="_blank" rel="noopener">Escribinos por WhatsApp <span class="arw" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band--sand ayuda" id="para-otro" aria-labelledby="para-otro-titulo">
+      <div class="wrap">
+        <div class="ayuda__top">
+          <h2 class="h2 h2--xl" id="para-otro-titulo" tabindex="-1">En qué ayudamos <span>a <em class="serif">tu negocio.</em></span></h2>
+          <a class="more" href="#rubros">Cambiar de rubro <span aria-hidden="true">↑</span></a>
+        </div>
+        <ul class="ayuda__lista">
+          <li><h3>Juntar las planillas</h3><p>Lo que hoy está en varios archivos pasa a un solo sistema, con tus datos adentro.</p></li>
+          <li><h3>Automatizar lo repetido</h3><p>Los recordatorios, avisos y cargas que hoy hace alguien a mano salen solos.</p></li>
+          <li><h3>Mirar los números</h3><p>Lo que calculás todos los meses, en una pantalla que se actualiza sola.</p></li>
+          <li><h3>Avanzar por etapas</h3><p>Empezamos por lo que más te urge y lo usás sin esperar a que esté todo.</p></li>
+        </ul>
+        <div class="ayuda__caso">
+          <figure class="shot">
+            <picture>
+              <source media="(max-width: 599.98px)" srcset="/img/sistemas/sinelin-ordenes-celular.webp" width="640" height="640">
+              <img src="/img/sistemas/sinelin-ordenes-800.webp" srcset="/img/sistemas/sinelin-ordenes-800.webp 800w, /img/sistemas/sinelin-ordenes-1400.webp 1400w" sizes="(min-width: 900px) 56vw, 92vw" width="1400" height="739" alt="Lista de órdenes de trabajo con cliente, estado y fecha comprometida." loading="lazy" decoding="async">
+            </picture>
+            <figcaption>Pantalla real, con datos inventados.</figcaption>
+          </figure>
+          <div class="ayuda__texto">
+            <p class="lbl">Un caso real · Mangueras hidráulicas</p>
+            <h3>Sinelin S.R.L.</h3>
+            <p>Venden, arman mangueras a medida y reparan. Los tres trabajos se cruzan todo el día.</p>
+            <p>Partimos de cómo trabajaban y armamos las órdenes, el stock y los cobros alrededor de eso. Está en prueba con su equipo antes del uso diario.</p>
+            <a class="more" href="/casos.html#sinelin">Ver el caso completo <span class="arw" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="ayuda__go">
+          <a class="btn" href="/presupuesto.html">Contanos qué necesitás <span class="arw" aria-hidden="true">→</span></a>
+          <a class="more" href="https://wa.me/5493364006452?text=Hola%2C%20vi%20la%20web%20de%20Halcyon.%20Quiero%20contarles%20qu%C3%A9%20necesito." target="_blank" rel="noopener">Escribinos por WhatsApp <span class="arw" aria-hidden="true">→</span></a>
+        </div>
+      </div>
     </section>
 
     <!-- Clientes y productos: solo los que dieron permiso -->

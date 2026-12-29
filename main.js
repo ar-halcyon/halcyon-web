@@ -241,25 +241,63 @@ const DRAFT_ENDPOINT = "/api/borrador";
   /* Botones de mail del portal */
   document.querySelectorAll("[data-email-btn]").forEach(function (a) { a.href = "mailto:" + EMAIL; });
 
-  /* 5. Portada: elegir el rubro */
-  var rubro = document.querySelector(".rubro");
-  if (rubro) {
-    var opciones = rubro.querySelectorAll("[data-rubro]");
+  /* 5. Portada: elegir el rubro. Son enlaces a #para-comercio, #para-taller, etc.: al tocarlos se abre esa
+     sección y la página baja hasta ahí. También sirve entrar directo, por ejemplo a /#para-taller */
+  var puertas = Array.prototype.slice.call(document.querySelectorAll(".puertas a"));
+  if (puertas.length) {
     var palabra = document.getElementById("rubro-palabra");
-    var elegir = function (btn) {
-      if (btn.getAttribute("aria-pressed") === "true") return;
-      opciones.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
-      rubro.querySelectorAll("[data-ver]").forEach(function (el) { el.hidden = el.dataset.ver !== btn.dataset.rubro; });
-      rubro.classList.add("is-picked");
+    var abrir = function (hash) {
+      var elegida = puertas.find(function (a) { return a.hash === hash; });
+      if (!elegida || elegida.hasAttribute("aria-current")) return;
+      puertas.forEach(function (a) {
+        var on = a === elegida;
+        if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+        document.getElementById(a.hash.slice(1)).classList.toggle("is-open", on);
+      });
       /* Se reemplaza el elemento para que la animación arranque de nuevo cada vez */
       var nueva = palabra.cloneNode(false);
-      nueva.textContent = btn.dataset.palabra;
+      nueva.textContent = elegida.dataset.palabra;
+      nueva.classList.add("is-new");
       palabra.replaceWith(nueva);
       palabra = nueva;
     };
-    opciones.forEach(function (btn) { btn.addEventListener("click", function () { elegir(btn); }); });
-    /* Las otras pantallas se bajan cuando la página ya cargó, así el cambio es inmediato */
-    var traer = function () { rubro.querySelectorAll('img[loading="lazy"]').forEach(function (img) { img.loading = "eager"; }); };
+    /* Baja despacio, acompañando a la sección que se despliega. Si la persona toca la pantalla,
+       usa la rueda o el teclado, la página se queda donde está */
+    var bajar = function (el) {
+      var desde = window.scrollY;
+      var bar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      var tramo = el.getBoundingClientRect().top - bar;
+      if (reduceMotion) { window.scrollTo({ top: desde + tramo, behavior: "instant" }); return; }
+      var inicio = null, cortado = false;
+      var cortar = function () { cortado = true; };
+      var gestos = ["wheel", "touchstart", "keydown", "mousedown"];
+      gestos.forEach(function (g) { window.addEventListener(g, cortar, { passive: true }); });
+      var paso = function (ahora) {
+        if (inicio === null) inicio = ahora;
+        var p = Math.min((ahora - inicio) / 1100, 1);
+        var e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        if (!cortado) window.scrollTo({ top: desde + tramo * e, behavior: "instant" });
+        if (p < 1 && !cortado) requestAnimationFrame(paso);
+        else gestos.forEach(function (g) { window.removeEventListener(g, cortar); });
+      };
+      requestAnimationFrame(paso);
+    };
+    document.documentElement.classList.add("js-rubros");
+    puertas.forEach(function (a) {
+      a.addEventListener("click", function (ev) {
+        if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+        ev.preventDefault();
+        var seccion = document.getElementById(a.hash.slice(1));
+        abrir(a.hash);
+        if (location.hash !== a.hash) history.pushState(null, "", a.hash);
+        seccion.querySelector("h2").focus({ preventScroll: true });
+        bajar(seccion);
+      });
+    });
+    window.addEventListener("hashchange", function () { abrir(location.hash); });
+    abrir(location.hash);
+    /* Las pantallas se bajan cuando la página ya cargó, así aparecen al instante */
+    var traer = function () { document.querySelectorAll('.ayuda img[loading="lazy"]').forEach(function (img) { img.loading = "eager"; }); };
     if (document.readyState === "complete") traer(); else window.addEventListener("load", traer);
   }
 
