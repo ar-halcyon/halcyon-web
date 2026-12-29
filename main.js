@@ -214,7 +214,7 @@ const DRAFT_ENDPOINT = "/api/borrador";
       el.classList.add("is-title-in");
       later(function () { el.innerHTML = html; el.classList.remove("is-title-in"); }, 1500 + line * 130);
     };
-    plan("main .band h2, main blockquote, .signals__quote", function (el) { el.classList.add("is-wait"); }, rise);
+    plan("main .band h2, main blockquote", function (el) { el.classList.add("is-wait"); }, rise);
 
     var enter = function (next) {
       return function (el) {
@@ -225,18 +225,8 @@ const DRAFT_ENDPOINT = "/api/borrador";
       };
     };
     var hold = function (el) { el.classList.add("is-rise"); };
-    plan(".row, .steps li, .faq > div, .signals__list li, .covered__list li, .covered__tips, .about__grid p, .closing .btn", hold, enter(queue(90)));
-    /* La conversación aparece mensaje por mensaje, como si estuviera pasando */
-    plan(".chat li", hold, enter(queue(900)));
-
-    plan(".chatbot__clock", function (el) {
-      var d = el.querySelector(".tick");
-      d.innerHTML = '<span class="tick__d tick__old">6</span><span class="tick__d tick__new">7</span>';
-      el.classList.add("is-tick");
-    }, function (el) {
-      later(function () { el.classList.add("is-tick-in"); }, 700);
-      later(function () { el.querySelector(".tick").textContent = "7"; el.classList.remove("is-tick", "is-tick-in"); }, 2300);
-    });
+    plan(".row, .steps li, .faq > div, .covered__list li, .covered__tips, .about__grid p, .closing__go", hold, enter(queue(90)));
+    plan(".signals__list li, .compare article, .price article, .price__note, .story__facts > div", hold, enter(queue(90)));
 
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
