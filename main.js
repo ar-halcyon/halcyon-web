@@ -241,7 +241,29 @@ const DRAFT_ENDPOINT = "/api/borrador";
   /* Botones de mail del portal */
   document.querySelectorAll("[data-email-btn]").forEach(function (a) { a.href = "mailto:" + EMAIL; });
 
-  /* 5. Formulario de presupuesto: dos pasos, borrador guardado en este navegador
+  /* 5. Portada: elegir el rubro */
+  var rubro = document.querySelector(".rubro");
+  if (rubro) {
+    var opciones = rubro.querySelectorAll("[data-rubro]");
+    var palabra = document.getElementById("rubro-palabra");
+    var elegir = function (btn) {
+      if (btn.getAttribute("aria-pressed") === "true") return;
+      opciones.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+      rubro.querySelectorAll("[data-ver]").forEach(function (el) { el.hidden = el.dataset.ver !== btn.dataset.rubro; });
+      rubro.classList.add("is-picked");
+      /* Se reemplaza el elemento para que la animación arranque de nuevo cada vez */
+      var nueva = palabra.cloneNode(false);
+      nueva.textContent = btn.dataset.palabra;
+      palabra.replaceWith(nueva);
+      palabra = nueva;
+    };
+    opciones.forEach(function (btn) { btn.addEventListener("click", function () { elegir(btn); }); });
+    /* Las otras pantallas se bajan cuando la página ya cargó, así el cambio es inmediato */
+    var traer = function () { rubro.querySelectorAll('img[loading="lazy"]').forEach(function (img) { img.loading = "eager"; }); };
+    if (document.readyState === "complete") traer(); else window.addEventListener("load", traer);
+  }
+
+  /* 6. Formulario de presupuesto: dos pasos, borrador guardado en este navegador
      y envío automático a FORM_ENDPOINT (sin abrir el programa de correo) */
   if (form) {
     var steps = Array.prototype.slice.call(form.querySelectorAll(".form__step"));

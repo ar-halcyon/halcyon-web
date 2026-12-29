@@ -166,26 +166,58 @@
 
   <main id="contenido">
 
-    <!-- Portada -->
-    <section class="wrap hero" aria-labelledby="hero-titulo">
-      <h1 class="hero__title" id="hero-titulo"><span class="ln"><span>Ventas, stock y facturación</span></span> <span class="ln"><span>en un sistema <em class="serif">hecho para vos.</em></span></span></h1>
-      <div class="hero__grid">
-        <div class="hero__text">
-          <p class="hero__lead">Hacemos software de gestión a medida para pymes y comercios. Se arma según cómo trabajás, y hablás directo con quienes lo programan.</p>
-          <div class="hero__go">
-            <a class="btn" href="/presupuesto.html">Pedí tu presupuesto <span class="arw" aria-hidden="true">→</span></a>
-            <a class="btn btn--line" href="https://wa.me/5493364006452?text=Hola%2C%20vi%20la%20web%20de%20Halcyon%20y%20quiero%20hacer%20una%20consulta." target="_blank" rel="noopener">Escribinos por WhatsApp <span class="arw" aria-hidden="true">→</span></a>
-          </div>
-          <p class="hero__note">Te respondemos en 1 día hábil.</p>
+    <!-- Portada: el rubro elegido cambia la palabra del título, el texto y la pantalla (main.js, punto 5) -->
+    <section class="wrap hero rubro" aria-labelledby="hero-titulo">
+      <h1 class="hero__title rubro__title" id="hero-titulo"><span class="ln"><span>Hacemos el sistema</span></span> <span class="ln"><span>que necesita tu <em class="serif" id="rubro-palabra">comercio.</em></span></span></h1>
+      <div class="rubro__pick" role="group" aria-labelledby="rubro-lbl">
+        <p class="rubro__lbl" id="rubro-lbl">Elegí tu rubro</p>
+        <div class="rubro__btns">
+          <button type="button" data-rubro="comercio" data-palabra="comercio." aria-pressed="true">Comercio</button>
+          <button type="button" data-rubro="taller" data-palabra="taller." aria-pressed="false">Taller</button>
+          <button type="button" data-rubro="club" data-palabra="club." aria-pressed="false">Club</button>
+          <button type="button" data-rubro="otro" data-palabra="negocio." aria-pressed="false">Otro rubro</button>
         </div>
-        <figure class="shot hero__shot">
-          <picture>
-            <source media="(max-width: 599.98px)" srcset="/img/sistemas/sinelin-presupuesto-celular.webp" width="720" height="1043">
-            <img src="/img/sistemas/sinelin-presupuesto-800.webp" srcset="/img/sistemas/sinelin-presupuesto-800.webp 800w, /img/sistemas/sinelin-presupuesto-1400.webp 1400w" sizes="(min-width: 900px) 60vw, 92vw" width="1400" height="1152" alt="Pantalla de un presupuesto: cliente, ítems, total con IVA, botones para mandarlo por WhatsApp o mail, y el costo y la ganancia, que solo ve el dueño." fetchpriority="high" decoding="async">
-          </picture>
-          <figcaption>Un presupuesto en el sistema que hicimos para Sinelin S.R.L. Datos inventados.</figcaption>
-        </figure>
       </div>
+      <div class="rubro__row">
+        <div class="rubro__leads" aria-live="polite">
+          <p class="hero__lead" data-ver="comercio">Presupuestos, stock, facturas y cobros conectados. Cada venta se carga una sola vez y ves cuánto ganás en cada una.</p>
+          <p class="hero__lead" data-ver="taller" hidden>Turnos, órdenes de trabajo e historial por patente. Sabés en qué está cada auto y cuánto falta cobrar.</p>
+          <p class="hero__lead" data-ver="club" hidden>Padrón, cuotas, cobradores y balance en el mismo lugar. La comisión ve cuánto entró y quién debe.</p>
+          <p class="hero__lead" data-ver="otro" hidden>Distribuidora, fábrica, estudio o servicio técnico: partimos de cómo trabajás hoy y armamos el sistema alrededor de eso.</p>
+        </div>
+        <div class="rubro__go">
+          <a class="btn" href="/presupuesto.html">Pedí tu presupuesto <span class="arw" aria-hidden="true">→</span></a>
+          <a class="more" href="https://wa.me/5493364006452?text=Hola%2C%20vi%20la%20web%20de%20Halcyon%20y%20quiero%20hacer%20una%20consulta." target="_blank" rel="noopener">Escribinos por WhatsApp <span class="arw" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <figure class="shot rubro__shot" data-ver="comercio">
+        <picture>
+          <source media="(max-width: 599.98px)" srcset="/img/sistemas/sinelin-presupuesto-celular.webp" width="720" height="1043">
+          <img src="/img/sistemas/sinelin-presupuesto-800.webp" srcset="/img/sistemas/sinelin-presupuesto-800.webp 800w, /img/sistemas/sinelin-presupuesto-1400.webp 1400w" sizes="(min-width: 1320px) 1208px, 92vw" width="1400" height="1152" alt="Pantalla de un presupuesto: cliente, ítems, total con IVA y botones para mandarlo por WhatsApp o mail." fetchpriority="high" decoding="async">
+        </picture>
+        <figcaption>El sistema que hicimos para Sinelin S.R.L. Datos inventados. <a href="/casos.html#sinelin">Ver el caso</a></figcaption>
+      </figure>
+      <figure class="shot rubro__shot" data-ver="taller" hidden>
+        <picture>
+          <source media="(max-width: 599.98px)" srcset="/img/sistemas/integrataller-tablero-celular.webp" width="640" height="640">
+          <img src="/img/sistemas/integrataller-tablero-800.webp" srcset="/img/sistemas/integrataller-tablero-800.webp 800w, /img/sistemas/integrataller-tablero-1200.webp 1200w" sizes="(min-width: 1320px) 1208px, 92vw" width="1200" height="880" alt="Tablero de un taller: autos por ingresar, en el taller, listos para retirar y lo que falta cobrar, por sucursal." loading="lazy" decoding="async">
+        </picture>
+        <figcaption>IntegraTaller, nuestro sistema para talleres. Datos inventados. <a href="/casos.html#integrataller">Ver el caso</a></figcaption>
+      </figure>
+      <figure class="shot rubro__shot" data-ver="club" hidden>
+        <picture>
+          <source media="(max-width: 599.98px)" srcset="/img/sistemas/club-tablero-celular.webp" width="600" height="600">
+          <img src="/img/sistemas/club-tablero-800.webp" srcset="/img/sistemas/club-tablero-800.webp 800w, /img/sistemas/club-tablero-1400.webp 1400w" sizes="(min-width: 1320px) 1208px, 92vw" width="1400" height="921" alt="Tablero de un club: ingresos del mes, total adeudado, socios nuevos y evolución de los ingresos." loading="lazy" decoding="async">
+        </picture>
+        <figcaption>El sistema que hicimos para el Club de Pescadores. Datos inventados. <a href="/casos.html#club-de-pescadores">Ver el caso</a></figcaption>
+      </figure>
+      <figure class="shot rubro__shot" data-ver="otro" hidden>
+        <picture>
+          <source media="(max-width: 599.98px)" srcset="/img/sistemas/sinelin-ordenes-celular.webp" width="640" height="640">
+          <img src="/img/sistemas/sinelin-ordenes-800.webp" srcset="/img/sistemas/sinelin-ordenes-800.webp 800w, /img/sistemas/sinelin-ordenes-1400.webp 1400w" sizes="(min-width: 1320px) 1208px, 92vw" width="1400" height="739" alt="Lista de órdenes de trabajo con cliente, estado y fecha comprometida." loading="lazy" decoding="async">
+        </picture>
+        <figcaption>Las órdenes de trabajo en el sistema de Sinelin S.R.L. Datos inventados. <a href="/casos.html#sinelin">Ver el caso</a></figcaption>
+      </figure>
     </section>
 
     <!-- Clientes y productos: solo los que dieron permiso -->

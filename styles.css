@@ -215,6 +215,47 @@ h2, blockquote { text-wrap: balance; }
   .hero__grid { margin-top: 36px; }
 }
 
+/* Portada del inicio: selector de rubro */
+.rubro__title { font-size: clamp(33px, 9.9vw, 100px); line-height: 1; }
+.rubro__title em { display: inline-block; }
+.rubro__pick { margin-top: 24px; }
+.rubro__lbl { font-size: 17px; font-weight: 800; }
+.rubro__btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.rubro__btns button {
+  min-height: 52px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 0; background: var(--white);
+  color: var(--ink); font: 800 17px/1.2 var(--sans); cursor: pointer; transition: background-color .2s, color .2s, border-color .2s;
+}
+.rubro__btns button:hover { border-color: var(--brick); color: var(--brick); }
+.rubro__btns button[aria-pressed="true"] { border-color: var(--brick); background: var(--brick); color: var(--white); }
+.rubro__row { display: grid; gap: 24px; margin-top: 24px; }
+/* Los textos comparten celda: el alto es el del más largo y la página no salta al cambiar */
+.rubro__leads { display: grid; align-items: start; }
+.rubro__leads > * { grid-area: 1 / 1; }
+.rubro__leads > [hidden] { display: block !important; visibility: hidden; }
+.rubro__go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
+.rubro .rubro__shot { margin-top: 28px; }
+.rubro__shot img { aspect-ratio: 1 / 1; object-fit: cover; object-position: left top; }
+@media (max-width: 599.98px) { .rubro__title em { display: block; } .rubro__go .btn { width: 100%; } .rubro__shot figcaption { min-height: 2.9em; } }
+@media (min-width: 600px) {
+  .rubro__title { font-size: 8vw; }
+  .rubro__pick { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; }
+  .rubro__lbl { font-size: 20px; }
+  .rubro__btns { display: flex; flex-wrap: wrap; margin: 0; }
+  .rubro__btns button { min-height: 56px; padding: 0 26px; font-size: 19px; }
+  .rubro__shot img { aspect-ratio: 1400 / 739; }
+}
+@media (min-width: 900px) {
+  .rubro__title { font-size: clamp(56px, 7.2vw, 100px); }
+  .rubro__row { grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: center; margin-top: 32px; }
+  .rubro__leads { max-width: 33em; align-items: center; }
+  .rubro .rubro__shot { margin-top: 40px; }
+}
+@media (min-width: 900px) and (max-height: 800px) {
+  .rubro__title { font-size: clamp(52px, 6vw, 84px); }
+  .rubro__pick, .rubro__row { margin-top: 24px; }
+  .rubro .rubro__shot { margin-top: 28px; }
+}
+
 /* ---------- Pantallas de los sistemas ---------- */
 .shot { margin: 0; }
 .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); background: var(--white); }
@@ -662,6 +703,12 @@ main:not(:has(.closing)) + .footer .footer__in::before { border-color: transpare
 
 /* Formulario: cada paso entra con un fundido */
 .is-enhanced .form__step, .form__done { animation: entrar .8s var(--ease); }
+
+/* Portada: al elegir un rubro, la palabra sube y la pantalla entra con un fundido */
+.rubro.is-picked #rubro-palabra { animation: palabra .7s var(--ease); }
+.rubro.is-picked .rubro__shot, .rubro.is-picked .hero__lead { animation: fundir .5s ease-out; }
+@keyframes palabra { from { opacity: 0; transform: translateY(.35em); } }
+@keyframes fundir { from { opacity: 0; } }
 
 /* De una página a otra: fundido corto, con el encabezado quieto
    (los navegadores que no lo conocen cambian de página como siempre) */
